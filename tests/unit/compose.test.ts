@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { compose, safeUrl } from "@/lib/compose";
 import { DEFAULT_CONFIG, migrate } from "@/lib/config";
 import { decodeOptions } from "@/lib/encode";
@@ -52,8 +52,13 @@ describe("readme", () => {
 });
 
 describe("site url", () => {
-  it("defaults to the public vercel address without a trailing slash", async () => {
-    const { SITE_URL } = await import("@/lib/site");
-    expect(SITE_URL).toMatch(/^https:\/\/[^/]+$/);
+  it("uses the address Vercel provides, with https and no trailing slash", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "");
+    vi.stubEnv("NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL", "some-project.vercel.app/");
+    const { siteUrl } = await import("@/lib/site");
+    expect(siteUrl()).toBe("https://some-project.vercel.app");
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://bio.example.com");
+    expect(siteUrl()).toBe("https://bio.example.com");
+    vi.unstubAllEnvs();
   });
 });

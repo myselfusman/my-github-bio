@@ -30,7 +30,7 @@ streak, languages, snake and "infra city".
 ## Use a widget directly
 
 ```
-https://my-github-bio.vercel.app/api/w/<widget>?o=<options>&theme=midnight&mode=dark
+https://<your-site>/api/w/<widget>?o=<options>&theme=midnight&mode=dark
 ```
 
 | Query | Values |
