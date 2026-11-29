@@ -11,7 +11,7 @@ Pick things on the right. Your profile builds itself on the left. Copy it, or do
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-0f172a?logo=nextdotjs)
 ![Icons](https://img.shields.io/badge/icons-3%2C676-1a7f37)
 
-**Live demo:** _link coming after the first deploy_
+**[Open the builder → my-github-bio.vercel.app](https://my-github-bio.vercel.app)**
 
 <img src="docs/images/builder.png" alt="The builder: live README preview on the left, sections to pick from on the right" width="100%">
 
