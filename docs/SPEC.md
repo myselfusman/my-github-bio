@@ -1,4 +1,4 @@
-# Spec: my-github-bio, v2
+# Spec: My GitHub Bio (my-github-bio), v2.1
 
 Status: **draft, waiting for the owner's approval.** Supersedes `docs/archive/PLAN-v1.md`.
 Background research: [RESEARCH.md](RESEARCH.md). UI mockup: the "my-github-bio: UI/UX" design canvas.
@@ -64,24 +64,26 @@ Polish rules from make-interfaces-feel-better, applied everywhere:
 - Icon stroke matches the weight of the text beside it.
 - One SVG per icon, coloured with `currentColor`.
 
-## 3. Screens
+## 3. Screens (v2: one-page builder)
 
-The 12 screens are drawn on the design canvas; the selection rules above change Look, Pick, Builder, Icons and Gallery.
+The home page **is** the builder, as on CodeTrainer. Design: page "New: one-page builder" on the canvas.
 
 | Screen | Job | Primary action |
 |---|---|---|
-| Home | Show the outcome, start with a username | Build my README |
-| 1 Import | Fetch public profile, let user untick | Continue |
-| 2 Look | Look + theme + accent, previewed live | Continue |
-| 3 Widgets | Preset, then pick widgets by thumbnail | Open the editor |
-| Builder | Reorder, edit, preview exactly | Export |
-| Icon picker | Find and pick icons visually | Add N icons |
-| Gallery | Browse single widgets | Copy snippet |
-| Widget page | Customise one widget | Copy snippet |
-| Export | ZIP or snippet, hosted or self-hosted | Download / Copy |
-| Done | Upload guide | Open my profile |
-| Phone builder | Edit/Preview tabs | Export |
-| States | Errors and empty states | Fix the problem |
+| Builder `/` | **Left:** the README preview, sticky while the right side scrolls. Widgets appear in it as they are switched on, and the newest is marked "just added". **Right:** stacked sections, each with a dark bar that shows its current answer ("LOOK Terminal"): You, Look, Colour, Widgets, Tech stack, Links, Motion. | Copy README / Download ZIP |
+| First visit | Empty dashed canvas, and only the username field open; the other sections are dimmed until there is data | Build my profile |
+| Icon search | Inline inside the Tech stack section: search, category chips, numbered picked chips | (inline) |
+| Export | Copy README (hosted links) or ZIP (files in your repository) | Copy / Download |
+| Widget page `/w/[id]` | One widget, customise and copy (later) | Copy snippet |
+| Landing page `/about` | Marketing page (later, task F1) | Build my profile |
+
+Visual identity: a contribution-graph motif.
+- Dotted green ground.
+- Logo: a 3×3 grid of green squares.
+- Panels: 2px ink border with a hard 4px shadow.
+- Section bars: ink with a green square.
+- Primary colour: green `#1a7f37`.
+- Fonts: Space Grotesk for titles, IBM Plex Sans for text, IBM Plex Mono for labels.
 
 ## 4. Tech stack
 

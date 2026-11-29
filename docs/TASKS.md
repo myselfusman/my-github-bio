@@ -46,25 +46,25 @@ Follows [SPEC.md](SPEC.md). Sizes: XS 1 file, S 1–2, M 3–5, L 5–8 (nothing
 
 **Checkpoint B:** CI green, live API on Vercel, owner review.
 
-## Phase C: The guided flow (vertical slice, risk first)
+## Phase C: The one-page builder (vertical slice, risk first)
 
-- [ ] **C1 Profile store** (S).
-  A versioned config in Zustand with persist, a migration hook and JSON import/export.
-  *Accept:* unit tests for round-trip and migration from v1 config.
-- [ ] **C2 `/api/gh/[user]` prefill** (M).
-  Use GraphQL with a server token for profile, top repositories, languages and topics. Add caching, the `github` rate-limit bucket and an error image or JSON.
-  *Accept:* mocked tests for found, not found and rate-limited cases; the token never appears in a response.
-- [ ] **C3 Step 1, Import** (M).
-  Add the username field. The result card has "from your GitHub" chips that the user can untick.
-  *Accept:* the e2e test with a mocked API passes, and the error state matches the canvas.
-- [ ] **C4 Step 2, Look** (M).
-  Look and theme choice cards with live hover preview, plus an accent picker with a contrast hint.
-  *Accept:* keyboard-only run, visual snapshot, axe.
-- [ ] **C5 Step 3, Widgets** (M).
-  Presets, a thumbnail grid by category with counts, and a tray.
-  *Accept:* a preset changes the selection visibly; the tray stays in sync with the grid.
+- [x] **C1 Profile store** (S).
+  Versioned config in Zustand with persist, and a `compose()` function that turns the config into widget render specs.
+  *Accept:* unit tests.
+- [x] **C2 Builder page with live, sticky preview** (M).
+  The right-hand sections are You, Look, Colour, Widgets, Links and Motion. The preview renders in the browser with the same engine as the API.
+  *Accept:* toggling a widget shows or hides it at once; the build is green.
+- [x] **C3 Copy README** (S).
+  Hosted `<picture>` snippets from the config, with safe links only.
+  *Accept:* unit test; the copied markdown renders.
+- [ ] **C4 `/api/gh/[user]` import** (M).
+  Read profile, links and top languages; cache the result and rate-limit it.
+  *Accept:* found, not-found and limited cases, and the token never leaks.
+- [ ] **C5 Tech stack section** (M).
+  Icon search over the public index, numbered chips and reordering.
+  *Accept:* search over 3,676 icons runs under 50 ms.
 
-**Checkpoint C:** a new user finishes the 3 steps in under 2 minutes, which the owner tries.
+**Checkpoint C:** the owner builds their own profile end to end.
 
 ## Phase D: Builder and export
 
@@ -100,7 +100,7 @@ Each one is a task: renderer, schema, tests, thumbnail and gallery entry.
 
 ## Phase F: Ship (shipping-and-launch)
 
-- [ ] **F1 Pages:** Home, Gallery, Widget page, Done, Docs, Privacy and Security (M).
+- [ ] **F1 Landing page `/about`** (designed first on the canvas), plus Gallery, Widget page, Docs, Privacy and Security (M).
 - [ ] **F2 Hardening pass** (S).
   - Security checklist.
   - `pnpm audit`.

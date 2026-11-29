@@ -1,0 +1,73 @@
+import type { Look } from "@/widgets/shared";
+
+/** Widgets the builder can switch on, in their default order. */
+export const BLOCKS = ["header", "buttons", "numbers", "about", "stack", "footer"] as const;
+export type BlockKey = (typeof BLOCKS)[number];
+
+export type Link = { icon: string; label: string; url: string };
+
+/**
+ * Everything the builder knows. It lives in the browser (localStorage) and in
+ * profile.config.json; bump `v` and add a migration when the shape changes.
+ */
+export type Config = {
+  v: 1;
+  github: string;
+  name: string;
+  role: string;
+  skills: string;
+  status: string;
+  facts: string[];
+  chips: string[];
+  look: Look;
+  theme: string;
+  accent: string;
+  animate: boolean;
+  glow: boolean;
+  prompt: { show: boolean; user: string; host: string };
+  numbers: { value: string; label: string }[];
+  stack: { icon: string; label: string }[];
+  learning: { icon: string; label: string }[];
+  links: Link[];
+  footer: string;
+  on: Record<BlockKey, boolean>;
+};
+
+export const DEFAULT_CONFIG: Config = {
+  v: 1,
+  github: "",
+  name: "Your Name",
+  role: "Software Engineer",
+  skills: "What you work with, in one line",
+  status: "open to new roles",
+  facts: ["Your City, Country"],
+  chips: ["git", "linux"],
+  look: "terminal",
+  theme: "midnight",
+  accent: "",
+  animate: true,
+  glow: true,
+  prompt: { show: true, user: "you", host: "dev" },
+  numbers: [
+    { value: "3+", label: "Years coding" },
+    { value: "20+", label: "Projects" },
+    { value: "5", label: "Countries" },
+  ],
+  stack: [
+    { icon: "git", label: "Git" },
+    { icon: "linux", label: "Linux" },
+  ],
+  learning: [],
+  links: [
+    { icon: "linkedin", label: "LinkedIn", url: "" },
+    { icon: "gmail", label: "Email", url: "" },
+  ],
+  footer: "Thanks for visiting.",
+  on: { header: true, buttons: true, numbers: true, about: false, stack: true, footer: true },
+};
+
+/** Fill any missing keys from defaults; the place to add migrations. */
+export function migrate(raw: unknown): Config {
+  const c = (raw && typeof raw === "object" ? raw : {}) as Partial<Config>;
+  return { ...DEFAULT_CONFIG, ...c, prompt: { ...DEFAULT_CONFIG.prompt, ...c.prompt }, on: { ...DEFAULT_CONFIG.on, ...c.on }, v: 1 };
+}
