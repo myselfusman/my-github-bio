@@ -50,3 +50,10 @@ describe("readme", () => {
     expect(decodeOptions(o)).toMatchObject({ name: `A "quote" <b>` });
   });
 });
+
+describe("site url", () => {
+  it("defaults to the public vercel address without a trailing slash", async () => {
+    const { SITE_URL } = await import("@/lib/site");
+    expect(SITE_URL).toMatch(/^https:\/\/[^/]+$/);
+  });
+});

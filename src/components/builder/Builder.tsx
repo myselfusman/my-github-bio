@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { compose } from "@/lib/compose";
 import { readme } from "@/lib/readme";
+import { SITE_URL } from "@/lib/site";
 import { getWidget } from "@/widgets/registry";
 import { useProfile } from "@/store/profile";
 import { Panel } from "./Panel";
@@ -19,7 +20,7 @@ export function Builder() {
   }, []);
 
   const copy = async () => {
-    const md = readme(cfg, window.location.origin, (it) => {
+    const md = readme(cfg, SITE_URL, (it) => {
       const def = getWidget(it.widget);
       try {
         return def ? def.alt(def.schema.parse(it.options)) : it.widget;
