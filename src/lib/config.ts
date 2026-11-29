@@ -1,7 +1,7 @@
 import type { Look } from "@/widgets/shared";
 
 /** Widgets the builder can switch on, in their default order. */
-export const BLOCKS = ["header", "buttons", "numbers", "about", "stack", "stats", "snake", "footer"] as const;
+export const BLOCKS = ["header", "buttons", "numbers", "about", "stack", "map", "stats", "snake", "garden", "footer"] as const;
 export type BlockKey = (typeof BLOCKS)[number];
 
 export type Link = { icon: string; label: string; url: string };
@@ -30,6 +30,7 @@ export type Config = {
   stack: { icon: string; label: string }[];
   learning: { icon: string; label: string }[];
   links: Link[];
+  map: { title: string; home: string; countries: string[] };
   footer: string;
   on: Record<BlockKey, boolean>;
   /** Order of the widgets in the README. */
@@ -67,7 +68,8 @@ export const DEFAULT_CONFIG: Config = {
     { icon: "gmail", label: "Email", url: "" },
   ],
   footer: "Thanks for visiting.",
-  on: { header: true, buttons: true, numbers: true, about: false, stack: true, stats: false, snake: false, footer: true },
+  map: { title: "Countries I have worked with", home: "US", countries: ["GB", "DE", "IN"] },
+  on: { header: true, buttons: true, numbers: true, about: false, stack: true, map: false, stats: false, snake: false, garden: false, footer: true },
   order: [...BLOCKS],
 };
 
@@ -77,5 +79,5 @@ export function migrate(raw: unknown): Config {
   // Keep the user's order, drop unknown keys, append widgets added since they saved.
   const order = (c.order ?? []).filter((k): k is BlockKey => (BLOCKS as readonly string[]).includes(k));
   for (const k of BLOCKS) if (!order.includes(k)) order.push(k);
-  return { ...DEFAULT_CONFIG, ...c, prompt: { ...DEFAULT_CONFIG.prompt, ...c.prompt }, on: { ...DEFAULT_CONFIG.on, ...c.on }, order, v: 1 };
+  return { ...DEFAULT_CONFIG, ...c, prompt: { ...DEFAULT_CONFIG.prompt, ...c.prompt }, map: { ...DEFAULT_CONFIG.map, ...c.map }, on: { ...DEFAULT_CONFIG.on, ...c.on }, order, v: 1 };
 }

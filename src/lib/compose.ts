@@ -71,6 +71,8 @@ export function compose(c: Config): Block[] {
     stack: () => ({ items: groups.length ? [{ widget: "stack", options: { look, ...prompt, groups } }] : [] }),
     stats: () => ({ items: gh ? [{ widget: "stats", options: { look, login: gh } }] : [] }),
     snake: () => ({ items: gh ? [{ widget: "snake", options: { login: gh } }] : [] }),
+    garden: () => ({ items: gh ? [{ widget: "garden", options: { login: gh } }] : [] }),
+    map: () => ({ items: c.map.countries.length ? [{ widget: "worldmap", options: { look, ...c.map } }] : [] }),
     footer: () => ({ items: [{ widget: "footer", options: { look, ...prompt, message: c.footer } }] }),
   };
   return c.order.flatMap((key) => {

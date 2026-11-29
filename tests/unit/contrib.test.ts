@@ -34,7 +34,7 @@ describe("summarise", () => {
 });
 
 describe("live widgets with data", () => {
-  for (const widget of ["stats", "snake"])
+  for (const widget of ["stats", "snake", "garden"])
     for (const animate of [true, false])
       it(`${widget} renders valid SVG (animate=${animate})`, () => {
         const svg = renderWidget({ widget, options: { login: "octo" }, theme: "midnight", mode: "dark", animate, days }, {});

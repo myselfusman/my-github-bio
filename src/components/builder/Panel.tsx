@@ -6,6 +6,7 @@ import type { Imported } from "@/lib/github";
 import { THEMES } from "@/themes";
 import { LOOKS } from "@/widgets/shared";
 import { useProfile } from "@/store/profile";
+import { COUNTRY_CODES, countryName } from "@/widgets/worldmap";
 import { StackPicker } from "./StackPicker";
 import { useDragList } from "./useDragList";
 
@@ -17,13 +18,15 @@ const NAMES: Record<BlockKey, [string, string]> = {
   stack: ["Tech stack", "Brand icon tiles"],
   stats: ["GitHub stats", "Last 30 days, streaks. Live"],
   snake: ["Contribution snake", "Eats your commit graph. Live"],
+  garden: ["Contribution garden", "Your year grows as a garden. Live"],
+  map: ["World map", "Countries you have worked with"],
   footer: ["Footer", "A closing line"],
 };
 
 /** Which panel section edits each widget (used by clicks in the preview). */
 export const SECTION_FOR: Record<BlockKey, string> = {
   header: "sec-you", buttons: "sec-links", numbers: "sec-numbers", about: "sec-stack",
-  stack: "sec-stack", stats: "sec-widgets", snake: "sec-widgets", footer: "sec-widgets",
+  stack: "sec-stack", stats: "sec-widgets", snake: "sec-widgets", garden: "sec-widgets", map: "sec-map", footer: "sec-widgets",
 };
 
 const list = (v: string) => v.split(",").map((s) => s.trim()).filter(Boolean);
@@ -95,6 +98,7 @@ export function Panel() {
         facts: data.location ? [data.location, ...cfg.facts.filter((f) => f !== data.location)].slice(0, 3) : cfg.facts,
         links: [...byIcon.values()].slice(0, 8),
         stack: data.stack.length ? data.stack : cfg.stack,
+        map: { ...cfg.map, home: COUNTRY_CODES.find((c) => data.location.toLowerCase().includes(countryName(c).toLowerCase())) ?? cfg.map.home },
         prompt: { ...cfg.prompt, user: data.login.toLowerCase().replace(/[^\w.-]/g, "").slice(0, 24) },
       });
       setStatus({ text: `Filled from GitHub: name${data.bio ? ", bio" : ""}${data.location ? ", location" : ""}, ${data.links.length} links, ${data.stack.length} stack icons.` });
@@ -193,6 +197,41 @@ export function Panel() {
           </div>
         ))}
         {cfg.numbers.length < 6 && <button type="button" className="chip self-start" onClick={() => p({ numbers: [...cfg.numbers, { value: "1", label: "New number" }] })}>+ Add a number</button>}
+      </Section>
+
+      <Section id="sec-map" title="WORLD MAP" note={`${cfg.map.countries.length} countries`}>
+        <Field id="map-title" label="Title" value={cfg.map.title} max={48} onChange={(title) => p({ map: { ...cfg.map, title } })} />
+        <div>
+          <label className="lbl" htmlFor="map-home">You live in</label>
+          <select id="map-home" className="in" value={cfg.map.home} onChange={(e) => p({ map: { ...cfg.map, home: e.target.value } })}>
+            {COUNTRY_CODES.map((c) => <option key={c} value={c}>{countryName(c)}</option>)}
+          </select>
+        </div>
+        <ul className="m-0 flex list-none flex-wrap gap-2 p-0" aria-label="Countries on the map">
+          {cfg.map.countries.map((c) => (
+            <li key={c} className="chip chip-on">
+              {countryName(c)}
+              <button type="button" aria-label={`Remove ${countryName(c)}`} className="px-1 text-base" onClick={() => p({ map: { ...cfg.map, countries: cfg.map.countries.filter((x) => x !== c) } })}>×</button>
+            </li>
+          ))}
+        </ul>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className="chip" onClick={() => p({ map: { ...cfg.map, countries: COUNTRY_CODES.filter((c) => c !== cfg.map.home) } })}>+ Every country</button>
+          {cfg.map.countries.length > 0 && <button type="button" className="chip" onClick={() => p({ map: { ...cfg.map, countries: [] } })}>Clear all</button>}
+        </div>
+        <form className="flex gap-2" onSubmit={(e) => {
+          e.preventDefault();
+          const input = e.currentTarget.elements.namedItem("country") as HTMLInputElement;
+          const q = input.value.trim().toLowerCase();
+          const hit = COUNTRY_CODES.find((c) => countryName(c).toLowerCase() === q) ?? COUNTRY_CODES.find((c) => countryName(c).toLowerCase().startsWith(q) || c.toLowerCase() === q);
+          if (hit && !cfg.map.countries.includes(hit) && cfg.map.countries.length < 250) p({ map: { ...cfg.map, countries: [...cfg.map.countries, hit] } });
+          input.value = "";
+        }}>
+          <label htmlFor="country" className="sr-only">Add a country</label>
+          <input id="country" name="country" list="country-list" className="in" placeholder="Add a country: Canada, UAE…" autoComplete="off" />
+          <datalist id="country-list">{COUNTRY_CODES.map((c) => <option key={c} value={countryName(c)} />)}</datalist>
+          <button className="btn !h-[42px]" type="submit">Add</button>
+        </form>
       </Section>
 
       <Section id="sec-stack" title="TECH STACK" note={`${cfg.stack.length} picked`}>

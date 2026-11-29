@@ -24,7 +24,7 @@ export const schema = z.object({
 });
 
 type Opts = z.output<typeof schema>;
-const alt = (o: Opts) => `${o.name}. ${o.role}: ${o.skills}.${o.showStatus && o.status ? ` ${o.status}.` : ""}`;
+const alt = (o: Opts) => `${o.name}.${o.role ? ` ${o.role}:` : ""} ${o.skills}.${o.showStatus && o.status ? ` ${o.status}.` : ""}`;
 
 const initials = (name: string) =>
   name
@@ -83,11 +83,13 @@ function terminal(o: Opts, { p, animate }: RenderCtx): string {
   parts.push(windowChrome(W, p, pr ? `${who}: ~ — bash` : `${o.name} — README`));
   if (pr) parts.push(prompt(60, 98, who, "whoami", p));
   parts.push(text(56, Y.name, fit(o.name, 1080, 68), { size: 68, weight: 800, fill: p.text, extra: 'letter-spacing="-1"' }));
+  // The "|" only separates two things; with no role there is nothing to separate.
   const role = fit(o.role, 420, 23);
-  const skills = fit(o.skills, 1080 - textWidth(role + "  |  ", 23), 23);
+  const skills = fit(o.skills, role ? 1080 - textWidth(role + "  |  ", 23) : 1080, 23);
   parts.push(
-    `<text x="60" y="${Y.role}" font-family="${FONT.sans}" font-size="23" fill="${p.text}"><tspan font-weight="700">${esc(role)}</tspan>` +
-      `<tspan fill="${p.muted}">  |  </tspan>${esc(skills)}</text>`,
+    `<text x="60" y="${Y.role}" font-family="${FONT.sans}" font-size="23" fill="${p.text}">` +
+      (role ? `<tspan font-weight="700">${esc(role)}</tspan>${skills ? `<tspan fill="${p.muted}">  |  </tspan>` : ""}` : "") +
+      `${esc(skills)}</text>`,
   );
   if (pr) parts.push(prompt(60, Y.cmd, who, o.chipsCommand, p));
   parts.push(pills(o.chips, 60, Y.chips, W - 40, p.panel, p.accent, p.accent, true));
@@ -120,8 +122,8 @@ function clean(o: Opts, { p, animate }: RenderCtx): string {
   parts.push(text(124, 142, initials(o.name), { size: 46, weight: 700, fill: onColour(p.accent), anchor: "middle" }));
   const x = 230;
   parts.push(text(x, 112, fit(o.name, W - x - 60, 58), { size: 58, weight: 700, fill: p.text, extra: 'letter-spacing="-0.5"' }));
-  parts.push(text(x, 152, fit(o.role, W - x - 60, 24), { size: 24, weight: 600, fill: p.accent }));
-  parts.push(text(x, 186, fit(o.skills, W - x - 60, 20), { size: 20, fill: p.muted }));
+  if (o.role) parts.push(text(x, 152, fit(o.role, W - x - 60, 24), { size: 24, weight: 600, fill: p.accent }));
+  parts.push(text(x, o.role ? 186 : 160, fit(o.skills, W - x - 60, 20), { size: 20, fill: p.muted }));
   parts.push(pills(o.chips, x, 210, W - 60, p.bg, p.line, p.text, false));
   parts.push(`<rect x="60" y="274" width="${W - 120}" height="1" fill="${p.line}"/>`);
   parts.push(statusLine(o, p, 60, 320, false, animate, "·"));

@@ -23,7 +23,7 @@ function wellFormed(svg: string) {
 function poison(value: unknown, key = ""): unknown {
   if (typeof value === "string") {
     // Fields with a strict pattern reject EVIL by design; those are tested separately.
-    if (/^(user|host|path|icon|colour|accent|style|look|login)$/.test(key)) return value;
+    if (/^(user|host|path|icon|colour|accent|style|look|login|home|countries)$/.test(key)) return value;
     return EVIL.slice(0, 8); // `"><scrip`, short enough for every field
   }
   if (Array.isArray(value)) return value.map((v) => poison(v, key));
@@ -124,5 +124,18 @@ describe("encoding", () => {
 
   it("esc handles every special character", () => {
     expect(esc(`<a href="x">'&'</a>`)).toBe("&lt;a href=&quot;x&quot;&gt;&#39;&amp;&#39;&lt;/a&gt;");
+  });
+});
+
+describe("world map", () => {
+  it("takes every country and grows taller instead of cutting names", async () => {
+    const { COUNTRY_CODES } = await import("@/widgets/worldmap");
+    const few = render("worldmap", { home: "PK", countries: ["US", "GB"] });
+    const all = render("worldmap", { home: "PK", countries: COUNTRY_CODES });
+    const h = (s: string) => Number(/height="(\d+)"/.exec(s)![1]);
+    expect(COUNTRY_CODES.length).toBeGreaterThan(230);
+    expect(h(all)).toBeGreaterThan(h(few));
+    expect(all).toContain("Zimbabwe");
+    expect(all).not.toContain("…");
   });
 });
