@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { Builder } from "@/components/builder/Builder";
 
 function Logo() {
@@ -10,7 +11,9 @@ function Logo() {
   );
 }
 
-export default function Home() {
+export default async function Home() {
+  // Render per request so Next.js can stamp the CSP nonce on its scripts.
+  await connection();
   return (
     <>
       <header className="mx-auto flex max-w-[1360px] flex-wrap items-center gap-4 px-8 pt-6 pb-5">

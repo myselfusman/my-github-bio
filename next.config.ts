@@ -11,8 +11,8 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
-  cacheComponents: true,
-  partialPrefetching: true,
+  // No cacheComponents/partial prerendering: pages render per request so every
+  // script gets the CSP nonce from src/proxy.ts (a static shell would not).
   poweredByHeader: false,
   turbopack: {
     rules: {
