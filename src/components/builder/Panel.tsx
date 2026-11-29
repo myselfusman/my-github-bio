@@ -53,6 +53,24 @@ function Field({ id, label, value, onChange, max, mono, placeholder }: { id: str
   );
 }
 
+/** Comma-separated list input that keeps exactly what was typed (commas, spaces) while editing. */
+function ListField({ id, label, items, onChange, max, maxItems, maxEach }: { id: string; label: string; items: string[]; onChange: (v: string[]) => void; max: number; maxItems: number; maxEach: number }) {
+  const [draft, setDraft] = useState(items.join(", "));
+  const parse = (v: string) => list(v).slice(0, maxItems).map((s) => s.slice(0, maxEach));
+  // Follow outside changes (e.g. Import) without fighting the user's typing.
+  const [seen, setSeen] = useState(items);
+  if (items !== seen && parse(draft).join("\u0000") !== items.join("\u0000")) {
+    setSeen(items);
+    setDraft(items.join(", "));
+  }
+  return (
+    <div>
+      <label className="lbl" htmlFor={id}>{label}</label>
+      <input id={id} className="in" value={draft} maxLength={max} onChange={(e) => { setDraft(e.target.value); setSeen(parse(e.target.value)); onChange(parse(e.target.value)); }} />
+    </div>
+  );
+}
+
 function Switch({ label, note, checked, onChange }: { label: string; note?: string; checked: boolean; onChange: () => void }) {
   return (
     <label className="sw flex-1">
@@ -123,8 +141,8 @@ export function Panel() {
         </div>
         <Field id="skills" label="Skills line" value={cfg.skills} max={90} onChange={(skills) => p({ skills })} />
         <Field id="status" label="Status line" value={cfg.status} max={40} onChange={(status) => p({ status })} />
-        <Field id="facts" label="Facts (comma separated)" value={cfg.facts.join(", ")} max={110} onChange={(v) => p({ facts: list(v).slice(0, 3) })} />
-        <Field id="chips" label="Chips under your name (comma separated)" value={cfg.chips.join(", ")} max={180} onChange={(v) => p({ chips: list(v).slice(0, 10).map((c) => c.slice(0, 18)) })} />
+        <ListField id="facts" label="Facts (comma separated)" items={cfg.facts} max={110} maxItems={3} maxEach={36} onChange={(facts) => p({ facts })} />
+        <ListField id="chips" label="Chips under your name (comma separated)" items={cfg.chips} max={200} maxItems={10} maxEach={18} onChange={(chips) => p({ chips })} />
       </Section>
 
       <Section id="sec-look" title="LOOK" note={cap(cfg.look)}>
@@ -216,7 +234,6 @@ export function Panel() {
           ))}
         </ul>
         <div className="flex flex-wrap gap-2">
-          <button type="button" className="chip" onClick={() => p({ map: { ...cfg.map, countries: COUNTRY_CODES.filter((c) => c !== cfg.map.home) } })}>+ Every country</button>
           {cfg.map.countries.length > 0 && <button type="button" className="chip" onClick={() => p({ map: { ...cfg.map, countries: [] } })}>Clear all</button>}
         </div>
         <form className="flex gap-2" onSubmit={(e) => {
