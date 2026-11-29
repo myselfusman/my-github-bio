@@ -1,5 +1,6 @@
 "use client";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import type { Imported } from "@/lib/github";
 import { BLOCKS, type BlockKey, type Config } from "@/lib/config";
 import { THEMES } from "@/themes";
 import { LOOKS } from "@/widgets/shared";
@@ -64,11 +65,42 @@ export function Panel() {
   const p = (patch: Partial<Config>) => set(patch);
   const onCount = BLOCKS.filter((k) => cfg.on[k]).length;
   const theme = THEMES.find((t) => t.id === cfg.theme) ?? THEMES[0];
+  const [status, setStatus] = useState<{ busy?: boolean; text?: string; error?: boolean }>({});
+
+  // Fill the builder from a public GitHub profile. Fields GitHub has no value for keep what the user typed.
+  const importFrom = async (login: string) => {
+    setStatus({ busy: true });
+    try {
+      const res = await fetch(`/api/gh/${encodeURIComponent(login)}`);
+      const data = (await res.json()) as Imported & { error?: string };
+      if (!res.ok) return setStatus({ text: data.error ?? "Import failed.", error: true });
+      const byIcon = new Map(cfg.links.map((l) => [l.icon, l]));
+      for (const l of data.links) byIcon.set(l.icon, { ...l, label: byIcon.get(l.icon)?.label || l.label });
+      p({
+        github: data.login,
+        name: data.name,
+        skills: data.bio || cfg.skills,
+        facts: data.location ? [data.location, ...cfg.facts.filter((f) => f !== data.location)].slice(0, 3) : cfg.facts,
+        links: [...byIcon.values()].slice(0, 8),
+        stack: data.stack.length ? data.stack : cfg.stack,
+        prompt: { ...cfg.prompt, user: data.login.toLowerCase().replace(/[^\w.-]/g, "").slice(0, 24) },
+      });
+      setStatus({ text: `Filled from GitHub: name${data.bio ? ", bio" : ""}${data.location ? ", location" : ""}, ${data.links.length} links, ${data.stack.length} stack icons.` });
+    } catch {
+      setStatus({ text: "Could not reach the server. Check your connection.", error: true });
+    }
+  };
 
   return (
     <div className="flex flex-col gap-5">
       <Section title="YOU" note={cfg.github ? "from GitHub" : undefined}>
-        <Field id="gh" label="GitHub username" value={cfg.github} max={39} mono placeholder="octocat" onChange={(v) => p({ github: v.replace(/[^A-Za-z0-9-]/g, "") })} />
+        <form className="flex items-end gap-2" onSubmit={(e) => { e.preventDefault(); importFrom(cfg.github); }}>
+          <div className="flex-1">
+            <Field id="gh" label="GitHub username" value={cfg.github} max={39} mono placeholder="octocat" onChange={(v) => p({ github: v.replace(/[^A-Za-z0-9-]/g, "") })} />
+          </div>
+          <button type="submit" className="btn !h-[42px]" disabled={!cfg.github || status.busy}>{status.busy ? "Loading…" : "Import"}</button>
+        </form>
+        {status.text && <p role="status" className={`m-0 text-[13px] ${status.error ? "text-red-700" : "text-[var(--go)]"}`}>{status.text}</p>}
         <div className="grid grid-cols-2 gap-2.5">
           <Field id="name" label="Name" value={cfg.name} max={40} onChange={(name) => p({ name })} />
           <Field id="role" label="Role" value={cfg.role} max={40} onChange={(role) => p({ role })} />

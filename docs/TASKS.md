@@ -57,7 +57,7 @@ Follows [SPEC.md](SPEC.md). Sizes: XS 1 file, S 1–2, M 3–5, L 5–8 (nothing
 - [x] **C3 Copy README** (S).
   Hosted `<picture>` snippets from the config, with safe links only.
   *Accept:* unit test; the copied markdown renders.
-- [ ] **C4 `/api/gh/[user]` import** (M).
+- [x] **C4 `/api/gh/[user]` import** (M).
   Read profile, links and top languages; cache the result and rate-limit it.
   *Accept:* found, not-found and limited cases, and the token never leaks.
 - [ ] **C5 Tech stack section** (M).
