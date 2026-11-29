@@ -2,7 +2,7 @@
 
 Follows [SPEC.md](SPEC.md). Sizes: XS 1 file, S 1–2, M 3–5, L 5–8 (nothing bigger).
 
-**Rules from incremental-implementation:**
+**Rules:**
 - Each task is a thin vertical slice.
 - `pnpm check` must pass after every task.
 - One commit per task.
@@ -98,7 +98,7 @@ Each one is a task: renderer, schema, tests, thumbnail and gallery entry.
 - [ ] **E6 Certifications and timeline** (M).
 - [ ] **E7 Infra city** (L). Seeded generative SVG with no `animateTransform`.
 
-## Phase F: Ship (shipping-and-launch)
+## Phase F: Ship
 
 - [ ] **F1 Landing page `/about`** (designed first on the canvas), plus Gallery, Widget page, Docs, Privacy and Security (M).
 - [ ] **F2 Hardening pass** (S).
@@ -111,7 +111,7 @@ Each one is a task: renderer, schema, tests, thumbnail and gallery entry.
   - axe clean.
   - Cross-browser e2e.
   - 390px screens.
-  - A make-interfaces-feel-better review in `full` mode, ending in Approve.
+  - A full UI polish review with no open findings.
 - [ ] **F4 Repository README for stars** (S).
   A GIF of the builder, a live demo button, the widget gallery, a contribution guide and good-first-issues.
 - [ ] **F5 Launch** (owner): Show HN, Reddit, dev.to, Product Hunt, LinkedIn, and awesome-lists PRs.

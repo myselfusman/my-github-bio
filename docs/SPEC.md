@@ -3,10 +3,6 @@
 Status: **draft, waiting for the owner's approval.** Supersedes `docs/archive/PLAN-v1.md`.
 Background research: [RESEARCH.md](RESEARCH.md). UI mockup: the "my-github-bio: UI/UX" design canvas.
 
-Made with these project skills (`.claude/skills/`): spec-driven-development, planning-and-task-breakdown,
-incremental-implementation, frontend-ui-engineering, make-interfaces-feel-better, frontend-design,
-accessibility-engineering, accessibility-testing, visual-testing, playwright-automation,
-security-and-hardening, shipping-and-launch.
 
 ## 1. Objective
 
@@ -56,7 +52,7 @@ Rules for every place where the user picks something: look, theme, preset, widge
    - The static cues in rule 3 always carry the meaning on their own.
 9. **Defaults are visible and smart.** Import pre-selects from real data, for example the stack found in the user's repositories. Pre-selected items carry a "from your GitHub" hint, so the user knows why they are ticked.
 
-Polish rules from make-interfaces-feel-better, applied everywhere:
+Polish rules, applied everywhere:
 - Concentric radii: outer radius = inner radius + padding.
 - Shadows for elevation, borders for structure and state.
 - `text-wrap: balance` on headings.
@@ -136,7 +132,7 @@ docs/               SPEC.md, TASKS.md, RESEARCH.md, archive/
 - Components are small. A selection UI is always built from `ChoiceCard`, `ChoiceGroup` and `SelectionTray`; nobody hand-rolls a picker.
 - Comments explain why, not what. No `transition: all`. No new styling system: Tailwind only.
 
-## 8. Testing strategy (accessibility-testing, visual-testing, playwright-automation)
+## 8. Testing strategy
 
 | Level | Tool | What | When |
 |---|---|---|---|

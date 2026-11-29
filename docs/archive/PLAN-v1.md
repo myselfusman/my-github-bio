@@ -136,7 +136,6 @@ github_profile_generator/
 ├─ .github/
 │  ├─ workflows/ci.yml         typecheck, lint, test, build, audit
 │  └─ dependabot.yml
-├─ .claude/skills/frontend-design/   installed
 ├─ docs/{RESEARCH.md, PLAN.md}
 ├─ next.config.ts              security headers, CSP
 ├─ .env.example                GITHUB_TOKEN=, UPSTASH_REDIS_REST_URL=, UPSTASH_REDIS_REST_TOKEN=

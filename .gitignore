@@ -44,3 +44,8 @@ next-env.d.ts
 # generated from src/generated/icons.json before dev/build
 /public/icons/
 /public/icon-index.json
+
+# Local AI-assistant files: not part of the project
+/.claude/
+/CLAUDE.md
+/AGENTS.md
