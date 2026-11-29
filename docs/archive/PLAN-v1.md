@@ -1,4 +1,4 @@
-# GitHub Profile Generator: plan
+# Plan v1 (superseded by ../SPEC.md and ../TASKS.md)
 
 Working name: **TBD** (see "Open decisions"). Read [RESEARCH.md](RESEARCH.md) first.
 

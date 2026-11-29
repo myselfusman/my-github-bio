@@ -10,7 +10,7 @@ details (or import them from your GitHub username), choose a theme, and either
 Every widget comes in light and dark, and has a static version for people who
 turn off animations.
 
-> Work in progress. See [docs/PLAN.md](docs/PLAN.md) for the roadmap and
+> Work in progress. See [docs/SPEC.md](docs/SPEC.md) and [docs/TASKS.md](docs/TASKS.md) for the plan and
 > [docs/RESEARCH.md](docs/RESEARCH.md) for what we learned from existing tools.
 
 ## Widgets
