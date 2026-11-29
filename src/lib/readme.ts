@@ -11,22 +11,29 @@ export function widgetUrl(origin: string, c: Config, item: Item, mode: "light" |
   return `${origin}/api/w/${item.widget}?${q}`;
 }
 
-function picture(origin: string, c: Config, item: Item, alt: string): string {
+type Src = (item: Item, mode: "light" | "dark", name: string) => string;
+
+function picture(src: Src, item: Item, name: string, alt: string): string {
   const size = item.height ? `height="${item.height}"` : `width="100%"`;
   return (
-    `<picture><source media="(prefers-color-scheme: dark)" srcset="${esc(widgetUrl(origin, c, item, "dark"))}">` +
-    `<img alt="${esc(alt)}" ${size} src="${esc(widgetUrl(origin, c, item, "light"))}"></picture>`
+    `<picture><source media="(prefers-color-scheme: dark)" srcset="${esc(src(item, "dark", name))}">` +
+    `<img alt="${esc(alt)}" ${size} src="${esc(src(item, "light", name))}"></picture>`
   );
+}
+
+/** README text; `src` decides where each image lives (hosted URL or a file in the ZIP). */
+export function readmeWith(c: Config, src: Src, altFor: (item: Item) => string): string {
+  const out = compose(c).map((b) => {
+    const parts = b.items.map((it, i) => {
+      const pic = picture(src, it, `${b.key}-${i + 1}`, altFor(it));
+      return it.href ? `<a href="${esc(it.href)}">${pic}</a>` : pic;
+    });
+    return `<p align="center">\n${parts.join("\n")}\n</p>`;
+  });
+  return out.join("\n\n") + "\n";
 }
 
 /** The README.md text for hosted widgets. Links are already filtered by safeUrl. */
 export function readme(c: Config, origin: string, altFor: (item: Item) => string): string {
-  const out = compose(c).map((b) => {
-    const parts = b.items.map((it) => {
-      const pic = picture(origin, c, it, altFor(it));
-      return it.href ? `<a href="${esc(it.href)}">${pic}</a>` : pic;
-    });
-    return `<p align="center">\n${parts.join(b.inline ? "\n" : "\n")}\n</p>`;
-  });
-  return out.join("\n\n") + "\n";
+  return readmeWith(c, (it, mode) => widgetUrl(origin, c, it, mode), altFor);
 }

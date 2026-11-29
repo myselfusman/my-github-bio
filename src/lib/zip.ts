@@ -1,0 +1,46 @@
+import { strToU8, zipSync } from "fflate";
+import type { Config } from "./config";
+import { compose, type Item } from "./compose";
+import { readmeWith } from "./readme";
+
+export type Draw = (item: Item, mode: "light" | "dark") => string;
+
+const setup = (user: string) => `# Put your profile live
+
+1. On GitHub, create a **public** repository named exactly \`${user || "your-username"}\`.
+2. Open it, choose **Add file → Upload files**, and drag in everything from this ZIP
+   (README.md, the \`assets\` folder and profile.config.json). Commit.
+3. Open https://github.com/${user || "your-username"}. Your new profile is there.
+
+Keep \`profile.config.json\`: it holds every choice you made in My GitHub Bio.
+`;
+
+/**
+ * Everything for a username/username repository: README pointing at the SVGs in
+ * assets/, both colour modes, the config, and short upload steps.
+ */
+export function profileFiles(c: Config, draw: Draw, altFor: (item: Item) => string): Record<string, string> {
+  const files: Record<string, string> = {};
+  for (const b of compose(c))
+    b.items.forEach((it, i) => {
+      for (const mode of ["light", "dark"] as const) files[`assets/${b.key}-${i + 1}-${mode}.svg`] = draw(it, mode);
+    });
+  // Relative paths: GitHub resolves them inside the repository.
+  files["README.md"] = readmeWith(c, (_it, mode, name) => `./assets/${name}-${mode}.svg`, altFor);
+  files["profile.config.json"] = JSON.stringify(c, null, 2) + "\n";
+  files["SETUP.md"] = setup(c.github);
+  return files;
+}
+
+export function zipFiles(files: Record<string, string>): Uint8Array {
+  return zipSync(Object.fromEntries(Object.entries(files).map(([k, v]) => [k, strToU8(v)])), { level: 9 });
+}
+
+/** Things worth fixing before export. Empty when all is well. */
+export function checks(c: Config): string[] {
+  const out: string[] = [];
+  if (c.on.buttons && !compose(c).some((b) => b.key === "buttons")) out.push("Contact buttons are on, but no link has a valid https:// address or email yet.");
+  if (c.on.stack && !c.stack.length && !c.learning.length) out.push("Tech stack is on, but no icons are picked.");
+  if (!compose(c).length) out.push("Every widget is switched off.");
+  return out;
+}

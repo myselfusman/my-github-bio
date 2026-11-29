@@ -74,13 +74,13 @@ Follows [SPEC.md](SPEC.md). Sizes: XS 1 file, S 1–2, M 3–5, L 5–8 (nothing
 - [ ] **D2 Auto-built options panel** (M).
   Build forms from the Zod schemas: text, toggles, lists and colour. Include the terminal prompt section.
   *Accept:* every current widget is editable with no hand-written form.
-- [ ] **D3 Icon picker** (M).
+- [x] **D3 Icon picker** (done in C5) (M).
   Search, categories (`src/icons/categories.ts`), a grid that loads icons on demand, a tray, and a text-tile fallback.
   *Accept:* search finds an icon by name or alias in under 50 ms over 3,676 icons, and the picker is keyboard-only usable.
 - [ ] **D4 README composer and lint** (M).
   Generate `<picture>` pairs, alt text and links (only `https:`, `mailto:` and `wa.me`). The lint has errors and warnings.
   *Accept:* unit tests; the rendered README goes through `rehype-sanitize` without losing anything.
-- [ ] **D5 Export** (M).
+- [x] **D5 Export** (M).
   Hosted snippet with Copy; the ZIP holds README, `assets/` (light, dark and static versions), `profile.config.json`, `SETUP.md` and the workflow with pinned SHAs.
   *Accept:* the e2e test unzips the file and checks every path; a manual push to a test profile looks the same as the preview.
 
