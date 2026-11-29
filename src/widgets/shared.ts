@@ -4,6 +4,11 @@ import { iconKey } from "@/icons/types";
 import { esc, FONT, n, text } from "@/lib/svg";
 import { onColour, type Palette } from "@/themes";
 
+/** Visual family shared by every widget: the builder sets it once for all. */
+export const LOOKS = ["terminal", "clean", "bold"] as const;
+export const look = z.enum(LOOKS).default("terminal");
+export type Look = (typeof LOOKS)[number];
+
 /** Trimmed, length-capped text. Escaping happens at render time. */
 export const str = (max: number, def = "") => z.string().trim().max(max).default(def);
 

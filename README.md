@@ -1,4 +1,4 @@
-# GitHub Profile Generator
+# my-github-bio
 
 Build a GitHub profile README from widgets: pick the ones you want, fill in your
 details (or import them from your GitHub username), choose a theme, and either

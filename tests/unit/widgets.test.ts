@@ -23,7 +23,7 @@ function wellFormed(svg: string) {
 function poison(value: unknown, key = ""): unknown {
   if (typeof value === "string") {
     // Fields with a strict pattern reject EVIL by design; those are tested separately.
-    if (/^(user|host|path|icon|colour|accent|style)$/.test(key)) return value;
+    if (/^(user|host|path|icon|colour|accent|style|look)$/.test(key)) return value;
     return EVIL.slice(0, 8); // `"><scrip`, short enough for every field
   }
   if (Array.isArray(value)) return value.map((v) => poison(v, key));
@@ -38,16 +38,17 @@ describe("every widget", () => {
 
       it("renders well-formed SVG in every theme and mode", () => {
         for (const t of THEMES)
-          for (const m of ["light", "dark"] as const) {
-            const svg = render(w.id, {}, t.id, m);
+          for (const m of ["light", "dark"] as const)
+          for (const look of ["terminal", "clean", "bold"]) {
+            const svg = render(w.id, { look }, t.id, m);
             wellFormed(svg);
             expect(svg).toMatch(/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
             expect(svg).toContain('role="img"');
           }
       });
 
-      it("escapes hostile text everywhere", () => {
-        const svg = render(w.id, poison(defaults));
+      it.each(["terminal", "clean", "bold"])("escapes hostile text everywhere (%s)", (look) => {
+        const svg = render(w.id, { ...(poison(defaults) as object), look });
         wellFormed(svg);
         expect(svg).not.toMatch(/<scri/i);
         expect(svg).not.toContain(`"><scrip`);
@@ -68,6 +69,20 @@ describe("every widget", () => {
       });
     });
   }
+});
+
+describe("looks and prompts", () => {
+  it("drops every prompt line when showPrompt is off", () => {
+    for (const id of ["header", "section", "footer"]) {
+      const svg = render(id, { look: "terminal", showPrompt: false, user: "usman", host: "devops" });
+      expect(svg).not.toContain("usman@devops");
+    }
+  });
+
+  it("clean and bold looks never draw a prompt", () => {
+    for (const w of WIDGETS)
+      for (const look of ["clean", "bold"]) expect(render(w.id, { look, user: "usman", host: "devops" })).not.toContain("usman@devops");
+  });
 });
 
 describe("validation", () => {
