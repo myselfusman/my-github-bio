@@ -5,6 +5,7 @@ import { BLOCKS, type BlockKey, type Config } from "@/lib/config";
 import { THEMES } from "@/themes";
 import { LOOKS } from "@/widgets/shared";
 import { useProfile } from "@/store/profile";
+import { StackPicker } from "./StackPicker";
 
 const NAMES: Record<BlockKey, [string, string]> = {
   header: ["Header", "Name, role, status line"],
@@ -157,26 +158,7 @@ export function Panel() {
       </Section>
 
       <Section title="TECH STACK" note={`${cfg.stack.length} picked`}>
-        <ol className="m-0 flex list-none flex-wrap gap-2 p-0">
-          {cfg.stack.map((s, i) => (
-            <li key={s.icon + i} className="chip chip-on">
-              <span className="inline-flex size-5 items-center justify-center rounded bg-[var(--ink)] text-[11px] text-[var(--leaf)]">{i + 1}</span>
-              {s.label}
-              <button type="button" aria-label={`Remove ${s.label}`} className="px-1 text-base" onClick={() => p({ stack: cfg.stack.filter((_, j) => j !== i) })}>×</button>
-            </li>
-          ))}
-        </ol>
-        <form className="flex gap-2" onSubmit={(e) => {
-          e.preventDefault();
-          const input = e.currentTarget.elements.namedItem("icon") as HTMLInputElement;
-          const key = input.value.trim().toLowerCase();
-          if (key && cfg.stack.length < 21) p({ stack: [...cfg.stack, { icon: key, label: cap(key).slice(0, 14) }] });
-          input.value = "";
-        }}>
-          <label htmlFor="icon" className="sr-only">Add an icon</label>
-          <input id="icon" name="icon" className="in" maxLength={40} placeholder="docker, aws, figma…" />
-          <button className="btn !h-[42px]" type="submit">Add</button>
-        </form>
+        <StackPicker items={cfg.stack} onChange={(stack) => p({ stack })} />
       </Section>
 
       <Section title="LINKS" note={`${cfg.links.filter((l) => l.url).length}`}>

@@ -11,4 +11,6 @@ for (const [key, icon] of Object.entries(icons)) {
   if (!/^[a-z0-9._-]+$/.test(key)) throw new Error(`bad icon key: ${key}`);
   writeFileSync(`${out}/${key}.json`, JSON.stringify(icon));
 }
-console.log(`public/icons: ${Object.keys(icons).length} files`);
+// The search index the builder loads once (key, title, brand colour).
+writeFileSync(`${root}public/icon-index.json`, readFileSync(`${root}src/generated/icon-index.json`));
+console.log(`public/icons: ${Object.keys(icons).length} files, plus public/icon-index.json`);

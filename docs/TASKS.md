@@ -60,7 +60,7 @@ Follows [SPEC.md](SPEC.md). Sizes: XS 1 file, S 1–2, M 3–5, L 5–8 (nothing
 - [x] **C4 `/api/gh/[user]` import** (M).
   Read profile, links and top languages; cache the result and rate-limit it.
   *Accept:* found, not-found and limited cases, and the token never leaks.
-- [ ] **C5 Tech stack section** (M).
+- [x] **C5 Tech stack section** (M).
   Icon search over the public index, numbered chips and reordering.
   *Accept:* search over 3,676 icons runs under 50 ms.
 
