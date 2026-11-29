@@ -21,33 +21,61 @@ export function safeUrl(raw: string): string | null {
   return null;
 }
 
+/** Profile address patterns, so people can type "myself-usman" or "@usman" instead of a URL. */
+const PROFILE: Record<string, (h: string) => string> = {
+  linkedin: (h) => `https://www.linkedin.com/in/${h}`,
+  github: (h) => `https://github.com/${h}`,
+  x: (h) => `https://x.com/${h}`,
+  instagram: (h) => `https://instagram.com/${h}`,
+  youtube: (h) => `https://youtube.com/@${h}`,
+  devdotto: (h) => `https://dev.to/${h}`,
+  medium: (h) => `https://medium.com/@${h}`,
+  facebook: (h) => `https://facebook.com/${h}`,
+  tiktok: (h) => `https://tiktok.com/@${h}`,
+  telegram: (h) => `https://t.me/${h}`,
+  upwork: (h) => `https://www.upwork.com/freelancers/${h}`,
+  fiverr: (h) => `https://www.fiverr.com/${h}`,
+};
+
+/** A link from what the user typed: a URL, an email, a phone number for WhatsApp, or a handle. */
+export function linkUrl(icon: string, raw: string): string | null {
+  const v = raw.trim();
+  if (icon === "whatsapp" && /^\+?[\d\s()-]{7,20}$/.test(v)) return safeUrl(`https://wa.me/${v.replace(/\D/g, "")}`);
+  const handle = v.replace(/^@/, "");
+  if (PROFILE[icon] && /^[\w.-]{1,60}$/.test(handle) && !/\.[a-z]{2,}$/i.test(handle)) return safeUrl(PROFILE[icon](handle));
+  return safeUrl(v);
+}
+
 /** Turn the builder config into the widgets to draw, in order. */
 export function compose(c: Config): Block[] {
   const look = c.look;
   const prompt = { showPrompt: c.prompt.show, user: c.prompt.user, host: c.prompt.host };
-  const blocks: Block[] = [];
-  const add = (key: BlockKey, items: Item[], inline = false) => {
-    if (c.on[key] && items.length) blocks.push({ key, items, inline });
-  };
-
-  add("header", [
-    {
-      widget: "header",
-      options: { look, ...prompt, name: c.name, role: c.role, skills: c.skills, status: c.status, showStatus: !!c.status, facts: c.facts, chips: c.chips, glow: c.glow },
-    },
-  ]);
-  add(
-    "buttons",
-    c.links.filter((l) => l.label && safeUrl(l.url)).map((l) => ({ widget: "button", options: { label: l.label, icon: l.icon }, href: safeUrl(l.url)!, height: 54 })),
-    true,
-  );
-  add("numbers", c.numbers.length ? [{ widget: "numbers", options: { look, items: c.numbers } }] : []);
-  add("about", [{ widget: "section", options: { look, ...prompt, path: "stack", title: "Tech stack" } }]);
   const groups = [
     ...(c.stack.length ? [{ label: "Stack", dim: false, items: c.stack }] : []),
     ...(c.learning.length ? [{ label: "Learning next", dim: true, items: c.learning }] : []),
   ];
-  add("stack", groups.length ? [{ widget: "stack", options: { look, ...prompt, groups } }] : []);
-  add("footer", [{ widget: "footer", options: { look, ...prompt, message: c.footer } }]);
-  return blocks;
+  const gh = c.github.trim();
+  const build: Record<BlockKey, () => { items: Item[]; inline?: boolean }> = {
+    header: () => ({
+      items: [{ widget: "header", options: { look, ...prompt, name: c.name, role: c.role, skills: c.skills, status: c.status, showStatus: !!c.status, facts: c.facts, chips: c.chips, chipsCommand: c.chipsCommand, glow: c.glow } }],
+    }),
+    buttons: () => ({
+      inline: true,
+      items: c.links.flatMap((l) => {
+        const href = l.label ? linkUrl(l.icon, l.url) : null;
+        return href ? [{ widget: "button", options: { label: l.label, icon: l.icon }, href, height: 54 }] : [];
+      }),
+    }),
+    numbers: () => ({ items: c.numbers.length ? [{ widget: "numbers", options: { look, items: c.numbers } }] : [] }),
+    about: () => ({ items: [{ widget: "section", options: { look, ...prompt, path: "stack", title: "Tech stack" } }] }),
+    stack: () => ({ items: groups.length ? [{ widget: "stack", options: { look, ...prompt, groups } }] : [] }),
+    stats: () => ({ items: gh ? [{ widget: "stats", options: { look, login: gh } }] : [] }),
+    snake: () => ({ items: gh ? [{ widget: "snake", options: { login: gh } }] : [] }),
+    footer: () => ({ items: [{ widget: "footer", options: { look, ...prompt, message: c.footer } }] }),
+  };
+  return c.order.flatMap((key) => {
+    if (!c.on[key]) return [];
+    const { items, inline } = build[key]();
+    return items.length ? [{ key, items, inline }] : [];
+  });
 }

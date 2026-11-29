@@ -42,7 +42,7 @@ export function Builder() {
   };
 
   const download = async () => {
-    const items = compose(cfg).flatMap((b) => b.items);
+    const items = compose(cfg).flatMap((b) => b.items).filter((it) => getWidget(it.widget)?.kind !== "dynamic");
     const keys = items.flatMap((it) => {
       const { def, options } = parseOptions(it.widget, it.options);
       return def.icons(options);
@@ -50,7 +50,7 @@ export function Builder() {
     const icons = await loadIcons(keys);
     const draw = (it: Item, mode: "light" | "dark") =>
       renderWidget({ widget: it.widget, options: it.options, theme: cfg.theme, mode, accent: cfg.accent || undefined, animate: cfg.animate }, icons);
-    const zip = zipFiles(profileFiles(cfg, draw, altFor));
+    const zip = zipFiles(profileFiles(cfg, draw, altFor, siteUrl()));
     const url = URL.createObjectURL(new Blob([zip as BlobPart], { type: "application/zip" }));
     const a = Object.assign(document.createElement("a"), { href: url, download: `${cfg.github || "my-github-bio"}-profile.zip` });
     a.click();

@@ -1,7 +1,7 @@
 import type { Look } from "@/widgets/shared";
 
 /** Widgets the builder can switch on, in their default order. */
-export const BLOCKS = ["header", "buttons", "numbers", "about", "stack", "footer"] as const;
+export const BLOCKS = ["header", "buttons", "numbers", "about", "stack", "stats", "snake", "footer"] as const;
 export type BlockKey = (typeof BLOCKS)[number];
 
 export type Link = { icon: string; label: string; url: string };
@@ -19,6 +19,7 @@ export type Config = {
   status: string;
   facts: string[];
   chips: string[];
+  chipsCommand: string;
   look: Look;
   theme: string;
   accent: string;
@@ -31,6 +32,8 @@ export type Config = {
   links: Link[];
   footer: string;
   on: Record<BlockKey, boolean>;
+  /** Order of the widgets in the README. */
+  order: BlockKey[];
 };
 
 export const DEFAULT_CONFIG: Config = {
@@ -42,6 +45,7 @@ export const DEFAULT_CONFIG: Config = {
   status: "open to new roles",
   facts: ["Your City, Country"],
   chips: ["git", "linux"],
+  chipsCommand: 'docker ps --format "{{.Names}}"',
   look: "terminal",
   theme: "midnight",
   accent: "",
@@ -63,11 +67,15 @@ export const DEFAULT_CONFIG: Config = {
     { icon: "gmail", label: "Email", url: "" },
   ],
   footer: "Thanks for visiting.",
-  on: { header: true, buttons: true, numbers: true, about: false, stack: true, footer: true },
+  on: { header: true, buttons: true, numbers: true, about: false, stack: true, stats: false, snake: false, footer: true },
+  order: [...BLOCKS],
 };
 
 /** Fill any missing keys from defaults; the place to add migrations. */
 export function migrate(raw: unknown): Config {
   const c = (raw && typeof raw === "object" ? raw : {}) as Partial<Config>;
-  return { ...DEFAULT_CONFIG, ...c, prompt: { ...DEFAULT_CONFIG.prompt, ...c.prompt }, on: { ...DEFAULT_CONFIG.on, ...c.on }, v: 1 };
+  // Keep the user's order, drop unknown keys, append widgets added since they saved.
+  const order = (c.order ?? []).filter((k): k is BlockKey => (BLOCKS as readonly string[]).includes(k));
+  for (const k of BLOCKS) if (!order.includes(k)) order.push(k);
+  return { ...DEFAULT_CONFIG, ...c, prompt: { ...DEFAULT_CONFIG.prompt, ...c.prompt }, on: { ...DEFAULT_CONFIG.on, ...c.on }, order, v: 1 };
 }

@@ -1,7 +1,8 @@
 import { strToU8, zipSync } from "fflate";
 import type { Config } from "./config";
 import { compose, type Item } from "./compose";
-import { readmeWith } from "./readme";
+import { readmeWith, widgetUrl } from "./readme";
+import { getWidget } from "@/widgets/registry";
 
 export type Draw = (item: Item, mode: "light" | "dark") => string;
 
@@ -19,14 +20,17 @@ Keep \`profile.config.json\`: it holds every choice you made in My GitHub Bio.
  * Everything for a username/username repository: README pointing at the SVGs in
  * assets/, both colour modes, the config, and short upload steps.
  */
-export function profileFiles(c: Config, draw: Draw, altFor: (item: Item) => string): Record<string, string> {
+const live = (it: Item) => getWidget(it.widget)?.kind === "dynamic";
+
+export function profileFiles(c: Config, draw: Draw, altFor: (item: Item) => string, origin = ""): Record<string, string> {
   const files: Record<string, string> = {};
   for (const b of compose(c))
     b.items.forEach((it, i) => {
+      if (live(it)) return; // live widgets stay hosted so they keep updating
       for (const mode of ["light", "dark"] as const) files[`assets/${b.key}-${i + 1}-${mode}.svg`] = draw(it, mode);
     });
   // Relative paths: GitHub resolves them inside the repository.
-  files["README.md"] = readmeWith(c, (_it, mode, name) => `./assets/${name}-${mode}.svg`, altFor);
+  files["README.md"] = readmeWith(c, (it, mode, name) => (live(it) ? widgetUrl(origin, c, it, mode) : `./assets/${name}-${mode}.svg`), altFor);
   files["profile.config.json"] = JSON.stringify(c, null, 2) + "\n";
   files["SETUP.md"] = setup(c.github);
   return files;
@@ -41,6 +45,7 @@ export function checks(c: Config): string[] {
   const out: string[] = [];
   if (c.on.buttons && !compose(c).some((b) => b.key === "buttons")) out.push("Contact buttons are on, but no link has a valid https:// address or email yet.");
   if (c.on.stack && !c.stack.length && !c.learning.length) out.push("Tech stack is on, but no icons are picked.");
+  if ((c.on.stats || c.on.snake) && !c.github.trim()) out.push("GitHub stats and the snake need your GitHub username (in the You section).");
   if (!compose(c).length) out.push("Every widget is switched off.");
   return out;
 }

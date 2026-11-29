@@ -23,7 +23,7 @@ function wellFormed(svg: string) {
 function poison(value: unknown, key = ""): unknown {
   if (typeof value === "string") {
     // Fields with a strict pattern reject EVIL by design; those are tested separately.
-    if (/^(user|host|path|icon|colour|accent|style|look)$/.test(key)) return value;
+    if (/^(user|host|path|icon|colour|accent|style|look|login)$/.test(key)) return value;
     return EVIL.slice(0, 8); // `"><scrip`, short enough for every field
   }
   if (Array.isArray(value)) return value.map((v) => poison(v, key));
@@ -52,7 +52,8 @@ describe("every widget", () => {
         wellFormed(svg);
         expect(svg).not.toMatch(/<scri/i);
         expect(svg).not.toContain(`"><scrip`);
-        expect(svg).toContain("&quot;&gt;&lt;scrip");
+        // Live widgets take no free text (only a checked username), so there is nothing to escape.
+        if (w.kind === "static") expect(svg).toContain("&quot;&gt;&lt;scrip");
         expect(svg).not.toMatch(/\sonload=/i);
         expect(svg).not.toContain("\u0007");
       });

@@ -9,6 +9,7 @@ export type RenderInput = {
   mode: Mode;
   accent?: string;
   animate?: boolean;
+  days?: import("@/lib/contrib").Day[];
 };
 
 export class WidgetError extends Error {
@@ -37,5 +38,6 @@ export function renderWidget(input: RenderInput, icons: IconMap): string {
     p: palette(input.theme, input.mode, input.accent),
     icons,
     animate: input.animate ?? true,
+    days: input.days,
   });
 }

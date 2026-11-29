@@ -1,11 +1,13 @@
 "use client";
 import { useState, type ReactNode } from "react";
+import { linkUrl } from "@/lib/compose";
+import { type BlockKey, type Config } from "@/lib/config";
 import type { Imported } from "@/lib/github";
-import { BLOCKS, type BlockKey, type Config } from "@/lib/config";
 import { THEMES } from "@/themes";
 import { LOOKS } from "@/widgets/shared";
 import { useProfile } from "@/store/profile";
 import { StackPicker } from "./StackPicker";
+import { useDragList } from "./useDragList";
 
 const NAMES: Record<BlockKey, [string, string]> = {
   header: ["Header", "Name, role, status line"],
@@ -13,15 +15,23 @@ const NAMES: Record<BlockKey, [string, string]> = {
   numbers: ["Numbers row", "Years, projects, countries"],
   about: ["Section header", "A title above your stack"],
   stack: ["Tech stack", "Brand icon tiles"],
+  stats: ["GitHub stats", "Last 30 days, streaks. Live"],
+  snake: ["Contribution snake", "Eats your commit graph. Live"],
   footer: ["Footer", "A closing line"],
+};
+
+/** Which panel section edits each widget (used by clicks in the preview). */
+export const SECTION_FOR: Record<BlockKey, string> = {
+  header: "sec-you", buttons: "sec-links", numbers: "sec-numbers", about: "sec-stack",
+  stack: "sec-stack", stats: "sec-widgets", snake: "sec-widgets", footer: "sec-widgets",
 };
 
 const list = (v: string) => v.split(",").map((s) => s.trim()).filter(Boolean);
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-function Section({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
+function Section({ id, title, note, children }: { id: string; title: string; note?: string; children: ReactNode }) {
   return (
-    <section className="box">
+    <section id={id} className="box scroll-mt-4" tabIndex={-1}>
       <h2 className="bar" style={{ marginTop: -2 }}>
         {title}
         {note && <b>{note}</b>}
@@ -42,7 +52,7 @@ function Field({ id, label, value, onChange, max, mono, placeholder }: { id: str
 
 function Switch({ label, note, checked, onChange }: { label: string; note?: string; checked: boolean; onChange: () => void }) {
   return (
-    <label className="sw">
+    <label className="sw flex-1">
       <input type="checkbox" checked={checked} onChange={onChange} />
       <span>
         <b className="font-semibold">{label}</b>
@@ -64,9 +74,10 @@ export function Panel() {
   const set = useProfile((s) => s.set);
   const toggle = useProfile((s) => s.toggle);
   const p = (patch: Partial<Config>) => set(patch);
-  const onCount = BLOCKS.filter((k) => cfg.on[k]).length;
+  const onCount = cfg.order.filter((k) => cfg.on[k]).length;
   const theme = THEMES.find((t) => t.id === cfg.theme) ?? THEMES[0];
   const [status, setStatus] = useState<{ busy?: boolean; text?: string; error?: boolean }>({});
+  const order = useDragList(cfg.order, (next) => p({ order: next }));
 
   // Fill the builder from a public GitHub profile. Fields GitHub has no value for keep what the user typed.
   const importFrom = async (login: string) => {
@@ -94,7 +105,7 @@ export function Panel() {
 
   return (
     <div className="flex flex-col gap-5">
-      <Section title="YOU" note={cfg.github ? "from GitHub" : undefined}>
+      <Section id="sec-you" title="YOU" note={cfg.github ? "from GitHub" : undefined}>
         <form className="flex items-end gap-2" onSubmit={(e) => { e.preventDefault(); importFrom(cfg.github); }}>
           <div className="flex-1">
             <Field id="gh" label="GitHub username" value={cfg.github} max={39} mono placeholder="octocat" onChange={(v) => p({ github: v.replace(/[^A-Za-z0-9-]/g, "") })} />
@@ -109,9 +120,10 @@ export function Panel() {
         <Field id="skills" label="Skills line" value={cfg.skills} max={90} onChange={(skills) => p({ skills })} />
         <Field id="status" label="Status line" value={cfg.status} max={40} onChange={(status) => p({ status })} />
         <Field id="facts" label="Facts (comma separated)" value={cfg.facts.join(", ")} max={110} onChange={(v) => p({ facts: list(v).slice(0, 3) })} />
+        <Field id="chips" label="Chips under your name (comma separated)" value={cfg.chips.join(", ")} max={180} onChange={(v) => p({ chips: list(v).slice(0, 10).map((c) => c.slice(0, 18)) })} />
       </Section>
 
-      <Section title="LOOK" note={cap(cfg.look)}>
+      <Section id="sec-look" title="LOOK" note={cap(cfg.look)}>
         <div role="radiogroup" aria-label="Look" className="grid grid-cols-3 gap-3">
           {LOOKS.map((l) => (
             <label key={l} className="pick text-center">
@@ -125,16 +137,19 @@ export function Panel() {
           <>
             <Switch label="Prompt lines" note={`${cfg.prompt.user}@${cfg.prompt.host}:~$`} checked={cfg.prompt.show} onChange={() => p({ prompt: { ...cfg.prompt, show: !cfg.prompt.show } })} />
             {cfg.prompt.show && (
-              <div className="grid grid-cols-2 gap-2.5">
-                <Field id="pu" label="Prompt user" value={cfg.prompt.user} max={24} mono onChange={(v) => p({ prompt: { ...cfg.prompt, user: v.replace(/[^\w.-]/g, "") } })} />
-                <Field id="ph" label="Prompt host" value={cfg.prompt.host} max={24} mono onChange={(v) => p({ prompt: { ...cfg.prompt, host: v.replace(/[^\w.-]/g, "") } })} />
-              </div>
+              <>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <Field id="pu" label="Prompt user" value={cfg.prompt.user} max={24} mono onChange={(v) => p({ prompt: { ...cfg.prompt, user: v.replace(/[^\w.-]/g, "") } })} />
+                  <Field id="ph" label="Prompt host" value={cfg.prompt.host} max={24} mono onChange={(v) => p({ prompt: { ...cfg.prompt, host: v.replace(/[^\w.-]/g, "") } })} />
+                </div>
+                <Field id="cmd" label="Command above the chips" value={cfg.chipsCommand} max={40} mono onChange={(chipsCommand) => p({ chipsCommand })} />
+              </>
             )}
           </>
         )}
       </Section>
 
-      <Section title="COLOUR" note={theme.name}>
+      <Section id="sec-colour" title="COLOUR" note={theme.name}>
         <div role="radiogroup" aria-label="Theme" className="grid grid-cols-6 gap-2">
           {THEMES.map((t) => (
             <label key={t.id} className="pick" title={t.name} style={{ padding: 4 }}>
@@ -152,33 +167,65 @@ export function Panel() {
         </div>
       </Section>
 
-      <Section title="WIDGETS" note={`${onCount} on`}>
-        {BLOCKS.map((k) => <Switch key={k} label={NAMES[k][0]} note={NAMES[k][1]} checked={cfg.on[k]} onChange={() => toggle(k)} />)}
-        <p className="m-0 text-[13px] text-[var(--muted)]">Coming next: GitHub stats, snake, world map, infra city.</p>
+      <Section id="sec-widgets" title="WIDGETS" note={`${onCount} on`}>
+        <p className="m-0 text-[13px] text-[var(--muted)]">Drag to change the order on your profile, or use the arrows.</p>
+        <ol className="m-0 flex list-none flex-col gap-2 p-0">
+          {cfg.order.map((k, i) => (
+            <li key={k} {...order.item(i)} className={`flex items-stretch gap-1.5 ${order.over === i ? "rounded-xl outline-2 outline-dashed outline-[var(--go)]" : ""}`}>
+              <span aria-hidden="true" className="flex w-5 cursor-grab items-center justify-center text-slate-400">⋮⋮</span>
+              <Switch label={NAMES[k][0]} note={NAMES[k][1]} checked={cfg.on[k]} onChange={() => toggle(k)} />
+              <span className="flex flex-col justify-center">
+                <button type="button" aria-label={`Move ${NAMES[k][0]} up`} disabled={i === 0} className="px-1 disabled:opacity-30" onClick={() => order.move(i, i - 1)}>▲</button>
+                <button type="button" aria-label={`Move ${NAMES[k][0]} down`} disabled={i === cfg.order.length - 1} className="px-1 disabled:opacity-30" onClick={() => order.move(i, i + 1)}>▼</button>
+              </span>
+            </li>
+          ))}
+        </ol>
+        <Field id="footer" label="Footer text" value={cfg.footer} max={60} onChange={(footer) => p({ footer })} />
       </Section>
 
-      <Section title="TECH STACK" note={`${cfg.stack.length} picked`}>
+      <Section id="sec-numbers" title="NUMBERS" note={`${cfg.numbers.length}`}>
+        {cfg.numbers.map((nItem, i) => (
+          <div key={i} className="grid grid-cols-[90px_1fr_auto] items-center gap-2">
+            <input aria-label="Number" className="in !h-[38px] text-sm font-semibold" maxLength={8} value={nItem.value} onChange={(e) => p({ numbers: cfg.numbers.map((x, j) => (j === i ? { ...x, value: e.target.value } : x)) })} />
+            <input aria-label="Label" className="in !h-[38px] text-sm" maxLength={28} value={nItem.label} onChange={(e) => p({ numbers: cfg.numbers.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)) })} />
+            <button type="button" aria-label={`Remove ${nItem.label}`} className="px-2 text-lg" onClick={() => p({ numbers: cfg.numbers.filter((_, j) => j !== i) })}>×</button>
+          </div>
+        ))}
+        {cfg.numbers.length < 6 && <button type="button" className="chip self-start" onClick={() => p({ numbers: [...cfg.numbers, { value: "1", label: "New number" }] })}>+ Add a number</button>}
+      </Section>
+
+      <Section id="sec-stack" title="TECH STACK" note={`${cfg.stack.length} picked`}>
         <StackPicker items={cfg.stack} onChange={(stack) => p({ stack })} />
       </Section>
 
-      <Section title="LINKS" note={`${cfg.links.filter((l) => l.url).length}`}>
-        {cfg.links.map((l, i) => (
-          <div key={i} className="grid grid-cols-[110px_1fr_auto] items-center gap-2">
-            <input aria-label="Button label" className="in !h-[38px] text-sm" maxLength={24} value={l.label} onChange={(e) => p({ links: cfg.links.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)) })} />
-            <input aria-label={`${l.label} link`} className="in !h-[38px] text-sm" maxLength={200} placeholder="https://… or you@mail.com" value={l.url} onChange={(e) => p({ links: cfg.links.map((x, j) => (j === i ? { ...x, url: e.target.value } : x)) })} />
-            <button type="button" aria-label={`Remove ${l.label}`} className="px-2 text-lg" onClick={() => p({ links: cfg.links.filter((_, j) => j !== i) })}>×</button>
-          </div>
-        ))}
+      <Section id="sec-links" title="LINKS" note={`${cfg.links.filter((l) => linkUrl(l.icon, l.url)).length}`}>
+        <p className="m-0 text-[13px] text-[var(--muted)]">A username or @handle is enough for LinkedIn, GitHub, X, Instagram and YouTube. A phone number works for WhatsApp.</p>
+        {cfg.links.map((l, i) => {
+          const ok = linkUrl(l.icon, l.url);
+          return (
+            <div key={i} className="grid grid-cols-[110px_1fr_auto] items-center gap-2">
+              <input aria-label="Button label" className="in !h-[38px] text-sm" maxLength={24} value={l.label} onChange={(e) => p({ links: cfg.links.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)) })} />
+              <div className="relative">
+                <input aria-label={`${l.label}: username or link`} title={ok ?? undefined} className="in !h-[38px] pr-7 text-sm" maxLength={200} placeholder="username or link" value={l.url} onChange={(e) => p({ links: cfg.links.map((x, j) => (j === i ? { ...x, url: e.target.value } : x)) })} />
+                {l.url && <span aria-label={ok ? "Valid link" : "Not a valid link"} className={`absolute top-2 right-2 text-sm font-bold ${ok ? "text-[var(--go)]" : "text-red-600"}`}>{ok ? "✓" : "!"}</span>}
+              </div>
+              <button type="button" aria-label={`Remove ${l.label}`} className="px-2 text-lg" onClick={() => p({ links: cfg.links.filter((_, j) => j !== i) })}>×</button>
+            </div>
+          );
+        })}
         {cfg.links.length < 8 && (
           <div className="flex flex-wrap gap-2">
-            {[["github", "GitHub"], ["x", "X"], ["googlechrome", "Portfolio"], ["whatsapp", "WhatsApp"], ["youtube", "YouTube"], ["devdotto", "Dev.to"]].map(([icon, label]) => (
-              <button key={icon} type="button" className="chip" onClick={() => p({ links: [...cfg.links, { icon, label, url: "" }] })}>+ {label}</button>
-            ))}
+            {[["github", "GitHub"], ["x", "X"], ["googlechrome", "Portfolio"], ["whatsapp", "WhatsApp"], ["instagram", "Instagram"], ["youtube", "YouTube"], ["devdotto", "Dev.to"]]
+              .filter(([icon]) => !cfg.links.some((l) => l.icon === icon))
+              .map(([icon, label]) => (
+                <button key={icon} type="button" className="chip" onClick={() => p({ links: [...cfg.links, { icon, label, url: "" }] })}>+ {label}</button>
+              ))}
           </div>
         )}
       </Section>
 
-      <Section title="MOTION">
+      <Section id="sec-motion" title="MOTION">
         <Switch label="Blinking cursor and pulse" note="A still version is always included" checked={cfg.animate} onChange={() => p({ animate: !cfg.animate })} />
         <Switch label="Soft glow in corners" checked={cfg.glow} onChange={() => p({ glow: !cfg.glow })} />
       </Section>

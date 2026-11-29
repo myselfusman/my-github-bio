@@ -8,6 +8,8 @@ export type RenderCtx = {
   icons: IconMap;
   /** false renders the static (reduced-motion) variant. */
   animate: boolean;
+  /** GitHub data for dynamic widgets (contribution days). */
+  days?: import("@/lib/contrib").Day[];
 };
 
 export type WidgetCategory = "intro" | "skills" | "contact" | "stats" | "story" | "layout";

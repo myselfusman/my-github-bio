@@ -4,8 +4,11 @@ import { loadIcons } from "@/icons/client";
 import type { IconMap } from "@/icons/types";
 import { compose, type Item } from "@/lib/compose";
 import type { Mode } from "@/themes";
+import { widgetUrl } from "@/lib/readme";
+import { getWidget } from "@/widgets/registry";
 import { parseOptions, renderWidget } from "@/widgets/render";
 import { useProfile } from "@/store/profile";
+import { SECTION_FOR } from "./Panel";
 
 function iconKeys(items: Item[]): string[] {
   return items.flatMap((it) => {
@@ -35,6 +38,8 @@ export function Preview() {
   }, [keys]);
 
   const draw = (it: Item) => {
+    // Live widgets need GitHub data, so the preview asks this site's API for them.
+    if (getWidget(it.widget)?.kind === "dynamic") return { src: widgetUrl("", cfg, it, mode) };
     try {
       const svg = renderWidget({ widget: it.widget, options: it.options, theme: cfg.theme, mode, accent: cfg.accent || undefined, animate: cfg.animate }, icons);
       return { src: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}` };
@@ -69,9 +74,17 @@ export function Preview() {
           </p>
         )}
         {blocks.map((b) => (
-          <div
+          <button
+            type="button"
             key={b.key}
-            className={`relative ${b.inline ? "flex flex-wrap justify-center gap-0.5" : ""} ${justAdded === b.key ? "rounded-2xl outline-[3px] outline-offset-4 outline-[var(--leaf)] outline" : ""}`}
+            aria-label={`Edit ${b.key}`}
+            title="Click to edit"
+            onClick={() => {
+              const el = document.getElementById(SECTION_FOR[b.key]);
+              el?.scrollIntoView({ behavior: "smooth", block: "start" });
+              el?.focus({ preventScroll: true });
+            }}
+            className={`relative block w-full cursor-pointer rounded-2xl text-left hover:outline-2 hover:outline-offset-4 hover:outline-dashed hover:outline-slate-500 ${b.inline ? "flex flex-wrap justify-center gap-0.5" : ""} ${justAdded === b.key ? "outline-[3px] outline-offset-4 outline-[var(--leaf)] outline" : ""}`}
           >
             {justAdded === b.key && (
               <span className="absolute -top-5 right-2 z-10 rounded-md border-2 border-[var(--ink)] bg-[var(--leaf)] px-2 font-mono text-xs font-semibold">just added</span>
@@ -82,7 +95,7 @@ export function Preview() {
               // eslint-disable-next-line @next/next/no-img-element
               return <img key={i} src={r.src} alt="" className={b.inline ? "h-[46px] w-auto" : "w-full"} />;
             })}
-          </div>
+          </button>
         ))}
       </div>
     </div>

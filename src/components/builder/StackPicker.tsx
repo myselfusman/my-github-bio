@@ -4,6 +4,7 @@ import { loadIcons } from "@/icons/client";
 import { searchIcons, type IndexRow } from "@/icons/search";
 import type { IconMap } from "@/icons/types";
 import { onColour } from "@/themes";
+import { useDragList } from "./useDragList";
 
 type Item = { icon: string; label: string };
 let indexPromise: Promise<IndexRow[]> | null = null;
@@ -34,19 +35,15 @@ export function StackPicker({ items, onChange, max = 21 }: { items: Item[]; onCh
   const picked = new Set(items.map((i) => i.icon));
   const toggle = ([key, title]: IndexRow) =>
     onChange(picked.has(key) ? items.filter((i) => i.icon !== key) : items.length < max ? [...items, { icon: key, label: title.slice(0, 14) }] : items);
-  const move = (i: number, d: -1 | 1) => {
-    const j = i + d;
-    if (j < 0 || j >= items.length) return;
-    const next = [...items];
-    [next[i], next[j]] = [next[j], next[i]];
-    onChange(next);
-  };
+  const drag = useDragList(items, onChange);
+  const move = (i: number, d: -1 | 1) => drag.move(i, i + d);
 
   return (
     <>
+      <p className="m-0 text-[13px] text-[var(--muted)]">Drag the chips to reorder, or use ‹ ›.</p>
       <ol className="m-0 flex list-none flex-wrap gap-2 p-0" aria-label="Picked, in order">
         {items.map((s, i) => (
-          <li key={s.icon} className="chip chip-on !gap-1 !pr-1">
+          <li key={s.icon} {...drag.item(i)} className={`chip chip-on !gap-1 !pr-1 cursor-grab ${drag.over === i ? "outline-2 outline-dashed outline-[var(--go)]" : ""}`}>
             <span className="inline-flex size-5 items-center justify-center rounded bg-[var(--ink)] text-[11px] text-[var(--leaf)]">{i + 1}</span>
             <span className="px-1">{s.label}</span>
             <button type="button" aria-label={`Move ${s.label} earlier`} disabled={i === 0} className="px-1 disabled:opacity-30" onClick={() => move(i, -1)}>‹</button>

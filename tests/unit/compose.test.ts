@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { compose, safeUrl } from "@/lib/compose";
+import { compose, linkUrl, safeUrl } from "@/lib/compose";
 import { DEFAULT_CONFIG, migrate } from "@/lib/config";
 import { decodeOptions } from "@/lib/encode";
 import { readme } from "@/lib/readme";
@@ -21,7 +21,7 @@ describe("compose", () => {
   const cfg = migrate({ links: [{ icon: "linkedin", label: "LinkedIn", url: "linkedin.com/in/x" }, { icon: "x", label: "Bad", url: "javascript:alert(1)" }] });
 
   it("produces options every widget schema accepts", () => {
-    for (const b of compose({ ...cfg, on: { header: true, buttons: true, numbers: true, about: true, stack: true, footer: true } }))
+    for (const b of compose({ ...cfg, on: { header: true, buttons: true, numbers: true, about: true, stack: true, stats: false, snake: false, footer: true } }))
       for (const it of b.items) expect(() => parseOptions(it.widget, it.options)).not.toThrow();
   });
 
@@ -60,5 +60,32 @@ describe("site url", () => {
     vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://bio.example.com");
     expect(siteUrl()).toBe("https://bio.example.com");
     vi.unstubAllEnvs();
+  });
+});
+
+describe("linkUrl", () => {
+  it.each([
+    ["linkedin", "myself-usman", "https://www.linkedin.com/in/myself-usman"],
+    ["linkedin", "https://www.linkedin.com/in/myself-usman/", "https://www.linkedin.com/in/myself-usman/"],
+    ["x", "@usman", "https://x.com/usman"],
+    ["youtube", "@chan", "https://youtube.com/@chan"],
+    ["whatsapp", "+92 304 6101141", "https://wa.me/923046101141"],
+    ["gmail", "me@example.com", "mailto:me@example.com"],
+    ["googlechrome", "myselfusman.com", "https://myselfusman.com/"],
+  ])("%s %s", (icon, raw, want) => {
+    expect(linkUrl(icon, raw)).toBe(want);
+  });
+
+  it("rejects handles with odd characters", () => {
+    expect(linkUrl("linkedin", "a b<c")).toBeNull();
+  });
+});
+
+describe("order", () => {
+  it("follows the saved order and keeps new widgets", () => {
+    const c = migrate({ order: ["footer", "header", "nope"] });
+    expect(c.order.slice(0, 2)).toEqual(["footer", "header"]);
+    expect(c.order).toContain("snake");
+    expect(compose(c)[0].key).toBe("footer");
   });
 });

@@ -68,7 +68,7 @@ Follows [SPEC.md](SPEC.md). Sizes: XS 1 file, S 1–2, M 3–5, L 5–8 (nothing
 
 ## Phase D: Builder and export
 
-- [ ] **D1 Builder layout and live preview** (L).
+- [x] **D1 Builder layout and live preview** (L).
   Add the widget list with thumbnails, dnd-kit reordering, hide and delete, and the sanitised GitHub-like preview. Clicking the preview selects the widget.
   *Accept:* e2e reorder by mouse and by keyboard.
 - [ ] **D2 Auto-built options panel** (M).
@@ -90,10 +90,10 @@ Follows [SPEC.md](SPEC.md). Sizes: XS 1 file, S 1–2, M 3–5, L 5–8 (nothing
 
 Each one is a task: renderer, schema, tests, thumbnail and gallery entry.
 
-- [ ] **E1 Stats card** (30-day graph, total and peak) (M).
+- [x] **E1 Stats card** (30-day graph, total and peak) (M).
 - [ ] **E2 Streak and languages** (M).
 - [ ] **E3 Project card with branch count** (S).
-- [ ] **E4 Snake** (M). Hosted renderer, plus the `Platane/snk` workflow for self-hosting.
+- [x] **E4 Snake** (hosted; self-hosted workflow still to do) (M). Hosted renderer, plus the `Platane/snk` workflow for self-hosting.
 - [ ] **E5 World map of clients** (M). Natural Earth dots generated at build time.
 - [ ] **E6 Certifications and timeline** (M).
 - [ ] **E7 Infra city** (L). Seeded generative SVG with no `animateTransform`.

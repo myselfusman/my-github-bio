@@ -1,0 +1,44 @@
+import { XMLValidator } from "fast-xml-parser";
+import { describe, expect, it } from "vitest";
+import { parseContributions, summarise, type Day } from "@/lib/contrib";
+import { renderWidget } from "@/widgets/render";
+
+const td = (i: number, date: string, level: number) =>
+  `<td tabindex="0" data-ix="${i}" style="width: 11px" data-date="${date}" id="contribution-day-component-${i}" data-level="${level}" class="ContributionCalendar-day"></td>`;
+const tip = (i: number, text: string) => `<tool-tip id="t${i}" for="contribution-day-component-${i}" class="sr-only">${text}</tool-tip>`;
+
+describe("parseContributions", () => {
+  it("reads date, level and the exact count from the tooltip", () => {
+    const html = td(1, "2026-11-29", 2) + td(0, "2026-11-28", 0) + tip(0, "No contributions on November 28th.") + tip(1, "1,204 contributions on November 29th.");
+    expect(parseContributions(html)).toEqual([
+      { date: "2026-11-28", level: 0, count: 0 },
+      { date: "2026-11-29", level: 2, count: 1204 },
+    ]);
+  });
+});
+
+const days: Day[] = Array.from({ length: 365 }, (_, i) => {
+  const d = new Date(Date.UTC(2025, 11, 1) + i * 864e5).toISOString().slice(0, 10);
+  const count = i % 3 === 0 ? 0 : (i % 7) + 1;
+  return { date: d, count, level: count ? Math.min(4, Math.ceil(count / 2)) : 0 };
+});
+
+describe("summarise", () => {
+  it("counts totals and streaks", () => {
+    const s = summarise(days);
+    expect(s.total).toBe(days.reduce((a, d) => a + d.count, 0));
+    expect(s.days30).toHaveLength(30);
+    expect(s.longest).toBe(2);
+    expect(summarise([]).total).toBe(0);
+  });
+});
+
+describe("live widgets with data", () => {
+  for (const widget of ["stats", "snake"])
+    for (const animate of [true, false])
+      it(`${widget} renders valid SVG (animate=${animate})`, () => {
+        const svg = renderWidget({ widget, options: { login: "octo" }, theme: "midnight", mode: "dark", animate, days }, {});
+        expect(XMLValidator.validate(svg)).toBe(true);
+        if (widget === "snake") expect(svg.includes("animateMotion")).toBe(animate);
+      });
+});

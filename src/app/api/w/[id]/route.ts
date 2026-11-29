@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 import { loadIcons } from "@/icons/server";
+import { contributions } from "@/lib/contrib-server";
 import { decodeOptions } from "@/lib/encode";
 import { CACHE, errorSvg, svgResponse } from "@/lib/http";
 import { clientIp, limit } from "@/lib/ratelimit";
@@ -43,11 +44,22 @@ export async function GET(req: NextRequest, ctx: RouteContext<"/api/w/[id]">) {
 
     const { def, options } = parseOptions(id, raw);
     const icons = loadIcons(def.icons(options));
+    let days;
+    if (def.kind === "dynamic") {
+      // Live widgets read GitHub, so they use the stricter bucket and a shorter cache.
+      const gl = await limit("github", clientIp(req.headers));
+      if (!gl.ok) return svgResponse(errorSvg("Too many requests. Try again in a minute."), CACHE.none, 429);
+      try {
+        days = await contributions((options as { login: string }).login);
+      } catch (e) {
+        throw new WidgetError(e instanceof Error ? e.message : "Could not read GitHub.");
+      }
+    }
     const svg = renderWidget(
-      { widget: id, options, theme: theme.data, mode: mode.data, accent: accent?.data, animate: q.get("static") !== "1" },
+      { widget: id, options, theme: theme.data, mode: mode.data, accent: accent?.data, animate: q.get("static") !== "1", days },
       icons,
     );
-    return svgResponse(svg, CACHE.static);
+    return svgResponse(svg, def.kind === "dynamic" ? CACHE.github : CACHE.static);
   } catch (e) {
     const message = e instanceof WidgetError ? e.message : "Something went wrong while drawing this widget.";
     if (!(e instanceof WidgetError)) console.error("widget render failed", id, e);
