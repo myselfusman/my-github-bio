@@ -18,8 +18,9 @@ const LIMITS: Record<Bucket, { tokens: number; window: `${number} s` | `${number
 
 type Result = { ok: boolean; remaining: number; reset: number };
 
-const redisUrl = process.env.UPSTASH_REDIS_REST_URL;
-const redisToken = process.env.UPSTASH_REDIS_REST_TOKEN;
+// Upstash's own names, or the KV_* names the Vercel Marketplace integration sets.
+const redisUrl = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
+const redisToken = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
 const redis = redisUrl && redisToken ? new Redis({ url: redisUrl, token: redisToken }) : null;
 
 const upstash = redis
