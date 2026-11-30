@@ -139,6 +139,7 @@ export function Panel() {
   const theme = THEMES.find((t) => t.id === cfg.theme) ?? THEMES[0];
   const [status, setStatus] = useState<{ busy?: boolean; text?: string; error?: boolean }>({});
   const order = useDragList(cfg.order, (next) => p({ order: next }));
+  const repoOrder = useDragList(cfg.repos, (repos) => p({ repos }));
 
   // Fill the builder from a public GitHub profile. Fields GitHub has no value for keep what the user typed.
   const importFrom = async (login: string) => {
@@ -289,14 +290,18 @@ export function Panel() {
 
       <Section id="sec-repos" title="PROJECTS" note={`${cfg.repos.length}`}>
         <p className="m-0 text-[13px] text-[var(--muted)]">Repository names from github.com/{cfg.github || "your-username"}. Import picks your most-starred ones.</p>
-        <ul className="m-0 flex list-none flex-wrap gap-2 p-0" aria-label="Project cards">
-          {cfg.repos.map((r) => (
-            <li key={r} className="chip chip-on">
-              {r}
+        {cfg.repos.length > 1 && <p className="m-0 text-[13px] text-[var(--muted)]">Drag to change the order of the cards, or use ‹ ›.</p>}
+        <ol className="m-0 flex list-none flex-wrap gap-2 p-0" aria-label="Project cards, in order">
+          {cfg.repos.map((r, i) => (
+            <li key={r} {...repoOrder.item(i)} className={`chip chip-on !gap-1 !pr-1 cursor-grab ${repoOrder.over === i ? "outline-2 outline-dashed outline-[var(--go)]" : ""}`}>
+              <span className="inline-flex size-5 items-center justify-center rounded bg-[var(--ink)] text-[11px] text-[var(--leaf)]">{i + 1}</span>
+              <span className="px-1">{r}</span>
+              <button type="button" aria-label={`Move ${r} earlier`} disabled={i === 0} className="px-1 disabled:opacity-30" onClick={() => repoOrder.move(i, i - 1)}>‹</button>
+              <button type="button" aria-label={`Move ${r} later`} disabled={i === cfg.repos.length - 1} className="px-1 disabled:opacity-30" onClick={() => repoOrder.move(i, i + 1)}>›</button>
               <button type="button" aria-label={`Remove ${r}`} className="px-1 text-base" onClick={() => p({ repos: cfg.repos.filter((x) => x !== r) })}>×</button>
             </li>
           ))}
-        </ul>
+        </ol>
         <form className="flex gap-2" onSubmit={(e) => {
           e.preventDefault();
           const input = e.currentTarget.elements.namedItem("repo") as HTMLInputElement;
