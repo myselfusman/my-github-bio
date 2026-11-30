@@ -6,9 +6,21 @@ const sans = IBM_Plex_Sans({ variable: "--font-plex-sans", subsets: ["latin"], w
 const mono = IBM_Plex_Mono({ variable: "--font-plex-mono", subsets: ["latin"], weight: ["500", "600"] });
 const grotesk = Space_Grotesk({ variable: "--font-grotesk", subsets: ["latin"], weight: ["500", "700"] });
 
+const description =
+  "Build a GitHub profile README in minutes. Pick widgets, fill in your details or import them from GitHub, and copy a profile that looks right in light and dark. Free, open source, no sign-in.";
+
 export const metadata: Metadata = {
-  title: "My GitHub Bio: build your GitHub profile README",
-  description: "Pick widgets, fill in your details, and copy a GitHub profile README that looks right in light and dark. Free and open source.",
+  title: "My GitHub Bio: make your GitHub profile README in minutes",
+  description,
+  applicationName: "My GitHub Bio",
+  keywords: ["GitHub profile README", "README generator", "GitHub stats", "contribution snake", "developer portfolio"],
+  openGraph: {
+    type: "website",
+    title: "My GitHub Bio",
+    description,
+    siteName: "My GitHub Bio",
+  },
+  twitter: { card: "summary", title: "My GitHub Bio", description },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

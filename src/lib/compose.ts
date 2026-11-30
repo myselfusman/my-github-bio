@@ -1,9 +1,9 @@
 import type { BlockKey, Config } from "./config";
 
 /** One widget image in the README. `href` makes it a link. */
-export type Item = { widget: string; options: Record<string, unknown>; href?: string; height?: number };
+export type Item = { widget: string; options: Record<string, unknown>; href?: string; height?: number; width?: string };
 /** A row in the README; `inline` rows (buttons) sit side by side. */
-export type Block = { key: BlockKey; items: Item[]; inline?: boolean };
+export type Block = { key: BlockKey; items: Item[]; inline?: boolean; grid?: boolean };
 
 /**
  * Only https:, and mailto: for email, survive. Bare domains get https://, bare
@@ -55,7 +55,7 @@ export function compose(c: Config): Block[] {
     ...(c.learning.length ? [{ label: "Learning next", dim: true, items: c.learning }] : []),
   ];
   const gh = c.github.trim();
-  const build: Record<BlockKey, () => { items: Item[]; inline?: boolean }> = {
+  const build: Record<BlockKey, () => { items: Item[]; inline?: boolean; grid?: boolean }> = {
     header: () => ({
       items: [{ widget: "header", options: { look, ...prompt, name: c.name, role: c.role, skills: c.skills, status: c.status, showStatus: !!c.status, facts: c.facts, chips: c.chips, chipsCommand: c.chipsCommand, glow: c.glow } }],
     }),
@@ -72,6 +72,10 @@ export function compose(c: Config): Block[] {
     stats: () => ({ items: gh ? [{ widget: "stats", options: { look, login: gh } }] : [] }),
     snake: () => ({ items: gh ? [{ widget: "snake", options: { login: gh } }] : [] }),
     garden: () => ({ items: gh ? [{ widget: "garden", options: { login: gh } }] : [] }),
+    repos: () => ({
+      grid: true,
+      items: gh ? c.repos.map((r) => ({ widget: "repo", options: { look, login: gh, repo: r }, href: `https://github.com/${gh}/${r}`, width: "49%" })) : [],
+    }),
     city: () => ({ items: gh ? [{ widget: "city", options: { login: gh } }] : [] }),
     certs: () => ({ items: c.certs.items.length ? [{ widget: "certs", options: { look, title: c.certs.title, items: c.certs.items.map((i) => ({ ...i, icon: i.icon || undefined })) } }] : [] }),
     timeline: () => ({ items: c.timeline.items.length ? [{ widget: "timeline", options: { look, ...c.timeline } }] : [] }),
@@ -80,7 +84,7 @@ export function compose(c: Config): Block[] {
   };
   return c.order.flatMap((key) => {
     if (!c.on[key]) return [];
-    const { items, inline } = build[key]();
-    return items.length ? [{ key, items, inline }] : [];
+    const { items, inline, grid } = build[key]();
+    return items.length ? [{ key, items, inline, grid }] : [];
   });
 }

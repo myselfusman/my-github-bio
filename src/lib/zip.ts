@@ -45,7 +45,8 @@ export function checks(c: Config): string[] {
   const out: string[] = [];
   if (c.on.buttons && !compose(c).some((b) => b.key === "buttons")) out.push("Contact buttons are on, but no link has a valid https:// address or email yet.");
   if (c.on.stack && !c.stack.length && !c.learning.length) out.push("Tech stack is on, but no icons are picked.");
-  if ((c.on.stats || c.on.snake || c.on.garden || c.on.city) && !c.github.trim()) out.push("GitHub stats, the snake, the garden and the city need your GitHub username (in the You section).");
+  if ((c.on.stats || c.on.snake || c.on.garden || c.on.city || c.on.repos) && !c.github.trim()) out.push("GitHub stats, the snake, the garden, the city and project cards need your GitHub username (in the You section).");
+  if (c.on.repos && !c.repos.length) out.push("Project cards are on, but no repositories are picked.");
   if (c.on.map && !c.map.countries.length) out.push("The world map is on, but no countries are picked.");
   if (!compose(c).length) out.push("Every widget is switched off.");
   return out;

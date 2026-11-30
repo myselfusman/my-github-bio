@@ -20,6 +20,7 @@ const NAMES: Record<BlockKey, [string, string]> = {
   snake: ["Contribution snake", "Eats your commit graph. Live"],
   garden: ["Contribution garden", "Your year grows as a garden. Live"],
   city: ["Infra city", "Server towers that light up. Live"],
+  repos: ["Project cards", "Your repositories, with branches. Live"],
   map: ["World map", "Countries you have worked with"],
   certs: ["Certifications", "Your certificates as tickets"],
   timeline: ["Experience timeline", "Jobs, dates and what you did"],
@@ -29,7 +30,7 @@ const NAMES: Record<BlockKey, [string, string]> = {
 /** Which panel section edits each widget (used by clicks in the preview). */
 export const SECTION_FOR: Record<BlockKey, string> = {
   header: "sec-you", buttons: "sec-links", numbers: "sec-numbers", about: "sec-stack",
-  stack: "sec-stack", stats: "sec-widgets", snake: "sec-widgets", garden: "sec-widgets", city: "sec-widgets", map: "sec-map", certs: "sec-certs", timeline: "sec-timeline", footer: "sec-widgets",
+  stack: "sec-stack", stats: "sec-widgets", snake: "sec-widgets", garden: "sec-widgets", city: "sec-widgets", repos: "sec-repos", map: "sec-map", certs: "sec-certs", timeline: "sec-timeline", footer: "sec-widgets",
 };
 
 const list = (v: string) => v.split(",").map((s) => s.trim()).filter(Boolean);
@@ -119,6 +120,7 @@ export function Panel() {
         facts: data.location ? [data.location, ...cfg.facts.filter((f) => f !== data.location)].slice(0, 3) : cfg.facts,
         links: [...byIcon.values()].slice(0, 8),
         stack: data.stack.length ? data.stack : cfg.stack,
+        repos: data.repos.length ? data.repos : cfg.repos,
         map: { ...cfg.map, home: COUNTRY_CODES.find((c) => data.location.toLowerCase().includes(countryName(c).toLowerCase())) ?? cfg.map.home },
         prompt: { ...cfg.prompt, user: data.login.toLowerCase().replace(/[^\w.-]/g, "").slice(0, 24) },
       });
@@ -223,6 +225,29 @@ export function Panel() {
           </div>
         ))}
         {cfg.numbers.length < 6 && <button type="button" className="chip self-start" onClick={() => p({ numbers: [...cfg.numbers, { value: "1", label: "New number" }] })}>+ Add a number</button>}
+      </Section>
+
+      <Section id="sec-repos" title="PROJECTS" note={`${cfg.repos.length}`}>
+        <p className="m-0 text-[13px] text-[var(--muted)]">Repository names from github.com/{cfg.github || "your-username"}. Import picks your most-starred ones.</p>
+        <ul className="m-0 flex list-none flex-wrap gap-2 p-0" aria-label="Project cards">
+          {cfg.repos.map((r) => (
+            <li key={r} className="chip chip-on">
+              {r}
+              <button type="button" aria-label={`Remove ${r}`} className="px-1 text-base" onClick={() => p({ repos: cfg.repos.filter((x) => x !== r) })}>×</button>
+            </li>
+          ))}
+        </ul>
+        <form className="flex gap-2" onSubmit={(e) => {
+          e.preventDefault();
+          const input = e.currentTarget.elements.namedItem("repo") as HTMLInputElement;
+          const v = input.value.trim().replace(/^.*\//, "");
+          if (/^[\w.-]{1,100}$/.test(v) && !cfg.repos.includes(v) && cfg.repos.length < 6) p({ repos: [...cfg.repos, v] });
+          input.value = "";
+        }}>
+          <label htmlFor="repo" className="sr-only">Add a repository</label>
+          <input id="repo" name="repo" className="in font-mono" placeholder="repository-name" autoComplete="off" />
+          <button className="btn !h-[42px]" type="submit">Add</button>
+        </form>
       </Section>
 
       <Section id="sec-map" title="WORLD MAP" note={`${cfg.map.countries.length} countries`}>

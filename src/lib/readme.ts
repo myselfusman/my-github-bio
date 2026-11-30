@@ -14,7 +14,7 @@ export function widgetUrl(origin: string, c: Config, item: Item, mode: "light" |
 type Src = (item: Item, mode: "light" | "dark", name: string) => string;
 
 function picture(src: Src, item: Item, name: string, alt: string): string {
-  const size = item.height ? `height="${item.height}"` : `width="100%"`;
+  const size = item.height ? `height="${item.height}"` : `width="${item.width ?? "100%"}"`;
   return (
     `<picture><source media="(prefers-color-scheme: dark)" srcset="${esc(src(item, "dark", name))}">` +
     `<img alt="${esc(alt)}" ${size} src="${esc(src(item, "light", name))}"></picture>`

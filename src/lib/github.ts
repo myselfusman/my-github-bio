@@ -5,7 +5,7 @@ import { iconKey } from "@/icons/types";
 export const USERNAME = /^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i;
 
 type GhUser = { login: string; name: string | null; bio: string | null; location: string | null; blog: string | null; twitter_username: string | null; html_url: string };
-type GhRepo = { fork: boolean; language: string | null; topics?: string[]; pushed_at: string };
+type GhRepo = { name?: string; fork: boolean; language: string | null; topics?: string[]; pushed_at: string; stargazers_count?: number };
 
 /** What the builder fills in. Only public data, nothing else. */
 export type Imported = {
@@ -15,6 +15,8 @@ export type Imported = {
   location: string;
   links: { icon: string; label: string; url: string }[];
   stack: { icon: string; label: string }[];
+  /** Up to four of their own repositories, most-starred first. */
+  repos: string[];
 };
 
 /** GitHub language names whose icon key differs (e.g. "Shell" is a petrol brand in the catalogue). */
@@ -54,6 +56,11 @@ export function toImported(u: GhUser, repos: GhRepo[], known: (key: string) => b
     location: (u.location ?? "").slice(0, 36),
     links,
     stack,
+    repos: repos
+      .filter((r) => !r.fork && r.name && r.name.toLowerCase() !== u.login.toLowerCase())
+      .sort((a, b) => (b.stargazers_count ?? 0) - (a.stargazers_count ?? 0))
+      .slice(0, 4)
+      .map((r) => r.name!),
   };
 }
 
@@ -63,18 +70,18 @@ export class GitHubError extends Error {
   }
 }
 
-async function get<T>(path: string): Promise<T> {
+export async function getJson<T>(path: string): Promise<T> {
   const headers: Record<string, string> = { Accept: "application/vnd.github+json", "User-Agent": "my-github-bio" };
   if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
   const res = await fetch(`https://api.github.com${path}`, { headers, signal: AbortSignal.timeout(5000) });
-  if (res.status === 404) throw new GitHubError("No GitHub account has that name.", 404);
+  if (res.status === 404) throw new GitHubError(path.startsWith("/repos/") ? "No repository with that name." : "No GitHub account has that name.", 404);
   if (res.status === 403 || res.status === 429) throw new GitHubError("GitHub is busy right now. Try again in a few minutes.", 429);
   if (!res.ok) throw new GitHubError("Could not reach GitHub.", 502);
   return res.json() as Promise<T>;
 }
 
 export async function importUser(login: string): Promise<Imported> {
-  const user = await get<GhUser>(`/users/${login}`);
-  const repos = await get<GhRepo[]>(`/users/${login}/repos?per_page=100&sort=pushed&type=owner`);
+  const user = await getJson<GhUser>(`/users/${login}`);
+  const repos = await getJson<GhRepo[]>(`/users/${login}/repos?per_page=100&sort=pushed&type=owner`);
   return toImported(user, repos);
 }

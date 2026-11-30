@@ -1,11 +1,11 @@
 import { z } from "zod";
-import { MOTION, n, svgDoc, text } from "@/lib/svg";
+import { MOTION, esc, n, svgDoc, text } from "@/lib/svg";
 import { defineWidget } from "../types";
 import { hash } from "../shared";
 
 const W = 1200;
-const H = 330;
-const GROUND = 286;
+const H = 352;
+const GROUND = 280;
 const PAD = 18;
 
 export const schema = z.object({
@@ -32,12 +32,23 @@ export default defineWidget({
   render(o, { p, mode, days = [], animate }) {
     const night = mode === "dark";
     const offset = days.length ? new Date(days[0].date).getUTCDay() : 0;
-    const weeks: { total: number; days: number[] }[] = [];
+    const weeks: { total: number; days: number[]; first: string; last: string }[] = [];
     days.forEach((d, i) => {
       const w = Math.floor((i + offset) / 7);
-      (weeks[w] ??= { total: 0, days: Array(7).fill(-1) }).total += d.count;
-      weeks[w].days[(i + offset) % 7] = d.level;
+      const wk = (weeks[w] ??= { total: 0, days: Array(7).fill(-1), first: d.date, last: d.date });
+      wk.total += d.count;
+      wk.days[(i + offset) % 7] = d.level;
+      wk.last = d.date;
     });
+    const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const day = (s: string) => ({ y: +s.slice(0, 4), m: +s.slice(5, 7) - 1, d: +s.slice(8, 10) });
+    // Tooltip text, shown when the SVG is opened on its own (GitHub images have no hover).
+    const label = (wk: (typeof weeks)[number]) => {
+      const a = day(wk.first), b = day(wk.last);
+      const nth = Math.floor((a.d - 1) / 7) + 1;
+      const range = a.m === b.m ? `${a.d}–${b.d} ${MON[a.m]}` : `${a.d} ${MON[a.m]} – ${b.d} ${MON[b.m]}`;
+      return `${MON[a.m]} ${a.y}, week ${nth} (${range}): ${wk.total} contribution${wk.total === 1 ? "" : "s"}`;
+    };
     const total = days.reduce((s, d) => s + d.count, 0);
     const busiest = Math.max(1, ...weeks.map((w) => w?.total ?? 0));
     const top = [...weeks.keys()].sort((a, b) => (weeks[b]?.total ?? 0) - (weeks[a]?.total ?? 0)).slice(0, 5);
@@ -70,6 +81,7 @@ export default defineWidget({
       const hgt = 26 + Math.round((wk.total / busiest) * 170);
       const x = PAD + i * slot + (slot - bw) / 2;
       const y = GROUND - hgt;
+      parts.push(`<g><title>${esc(label(wk))}</title>`);
       parts.push(`<rect x="${n(x)}" y="${y}" width="${n(bw)}" height="${hgt}" rx="2" fill="${tower}" stroke="${towerEdge}"/>`);
       // Seven status LEDs, one per weekday, top to bottom.
       wk.days.forEach((lvl, d) => {
@@ -85,14 +97,29 @@ export default defineWidget({
         parts.push(`<path d="M${n(ax)} ${y}V${y - 14}" stroke="${towerEdge}" stroke-width="1.5"/>`);
         parts.push(`<circle cx="${n(ax)}" cy="${y - 15}" r="2.6" fill="#ef4444"${animate ? ` class="bk" style="animation-delay:-${top.indexOf(i) * 0.4}s"` : ""}/>`);
       }
+      parts.push(`</g>`);
     });
 
-    // Street and the network cable with a travelling packet.
+    // Street, with every other month shaded and its name, so you can see where months begin and end.
     parts.push(`<rect x="0" y="${GROUND}" width="${W}" height="${H - GROUND}" fill="${night ? "#0b1222" : "#94a3b8"}" opacity=".9"/>`);
-    parts.push(`<path d="M${PAD} ${GROUND + 12}H${W - PAD}" stroke="${p.accent}" stroke-opacity=".35" stroke-width="2" stroke-dasharray="6 6"/>`);
+    const months: { m: number; y: number; from: number; to: number }[] = [];
+    weeks.forEach((wk, i) => {
+      if (!wk) return;
+      const { m, y } = day(wk.first);
+      const last = months[months.length - 1];
+      if (last && last.m === m && last.y === y) last.to = i;
+      else months.push({ m, y, from: i, to: i });
+    });
+    months.forEach((mo, k) => {
+      const x0 = PAD + mo.from * slot, x1 = PAD + (mo.to + 1) * slot;
+      if (k % 2) parts.push(`<rect x="${n(x0)}" y="${GROUND}" width="${n(x1 - x0)}" height="34" fill="${night ? "#ffffff" : "#0f172a"}" opacity=".06"/>`);
+      if (k) parts.push(`<rect x="${n(x0 - 0.5)}" y="${GROUND}" width="1" height="34" fill="${muted}" opacity=".5"/>`);
+      if (x1 - x0 >= 26) parts.push(text((x0 + x1) / 2, GROUND + 28, mo.m === 0 || k === 0 ? `${MON[mo.m]} ${String(mo.y).slice(2)}` : MON[mo.m], { size: 11, fill: muted, font: "mono", anchor: "middle" }));
+    });
+    parts.push(`<path d="M${PAD} ${GROUND + 10}H${W - PAD}" stroke="${p.accent}" stroke-opacity=".35" stroke-width="2" stroke-dasharray="6 6"/>`);
     if (animate && days.length) {
-      parts.push(`<g><rect x="-7" y="-3" width="14" height="6" rx="3" fill="${p.accent}"/><rect x="-16" y="-2" width="7" height="4" rx="2" fill="${p.accent}" opacity=".4"/><animateMotion dur="7s" repeatCount="indefinite" path="M${PAD} ${GROUND + 12}H${W - PAD}"/></g>`);
-      parts.push(`<g><rect x="-7" y="-3" width="14" height="6" rx="3" fill="${p.accent2}"/><animateMotion dur="11s" begin="-4s" repeatCount="indefinite" path="M${W - PAD} ${GROUND + 12}H${PAD}"/></g>`);
+      parts.push(`<g><rect x="-7" y="-3" width="14" height="6" rx="3" fill="${p.accent}"/><rect x="-16" y="-2" width="7" height="4" rx="2" fill="${p.accent}" opacity=".4"/><animateMotion dur="7s" repeatCount="indefinite" path="M${PAD} ${GROUND + 10}H${W - PAD}"/></g>`);
+      parts.push(`<g><rect x="-7" y="-3" width="14" height="6" rx="3" fill="${p.accent2}"/><animateMotion dur="11s" begin="-4s" repeatCount="indefinite" path="M${W - PAD} ${GROUND + 10}H${PAD}"/></g>`);
     }
     parts.push(text(W - PAD - 6, H - 12, "one tower per week · lights are the days you shipped", { size: 12, fill: muted, font: "mono", anchor: "end" }));
     if (!days.length) parts.push(text(W / 2, 180, "No contribution data yet", { size: 16, fill: ink, anchor: "middle" }));

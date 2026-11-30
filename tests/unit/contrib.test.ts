@@ -42,3 +42,23 @@ describe("live widgets with data", () => {
         if (widget === "snake") expect(svg.includes("animateMotion")).toBe(animate);
       });
 });
+
+describe("infra city", () => {
+  it("labels every tower and marks the months", () => {
+    const svg = renderWidget({ widget: "city", options: { login: "octo" }, theme: "midnight", mode: "dark", days }, {});
+    expect(XMLValidator.validate(svg)).toBe(true);
+    expect((svg.match(/<title>[A-Z][a-z]{2} \d{4}, week \d/g) ?? []).length).toBeGreaterThan(50);
+    expect(svg).toMatch(/>Jan 26</);
+  });
+});
+
+describe("repo card", () => {
+  it("renders live facts and survives missing data", () => {
+    const repo = { name: "my-github-bio", description: "Build a GitHub profile README <fast> & easy", language: "TypeScript", stars: 12, forks: 3, branches: 4, defaultBranch: "main" };
+    const svg = renderWidget({ widget: "repo", options: { login: "octo", repo: "my-github-bio" }, theme: "midnight", mode: "dark", repo }, {});
+    expect(XMLValidator.validate(svg)).toBe(true);
+    expect(svg).toContain("4 branches");
+    expect(svg).toContain("&lt;fast&gt; &amp; easy");
+    expect(XMLValidator.validate(renderWidget({ widget: "repo", options: { login: "octo", repo: "x" }, theme: "midnight", mode: "light" }, {}))).toBe(true);
+  });
+});
