@@ -39,7 +39,7 @@ describe("profile ZIP with the real renderer", () => {
     const { XMLValidator } = await import("fast-xml-parser");
     const { loadIcons } = await import("@/icons/server");
     const { parseOptions, renderWidget } = await import("@/widgets/render");
-    const full = migrate({ ...cfg, on: { header: true, buttons: true, numbers: true, about: true, stack: true, map: false, certs: false, timeline: false, stats: false, snake: false, garden: false, footer: true } });
+    const full = migrate({ ...cfg, on: { header: true, buttons: true, numbers: true, about: true, stack: true, map: false, certs: false, timeline: false, stats: false, snake: false, garden: false, city: false, footer: true } });
     const real = profileFiles(
       full,
       (it, mode) => {

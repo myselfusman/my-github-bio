@@ -1,7 +1,7 @@
 import type { Look } from "@/widgets/shared";
 
 /** Widgets the builder can switch on, in their default order. */
-export const BLOCKS = ["header", "buttons", "numbers", "about", "stack", "map", "certs", "timeline", "stats", "snake", "garden", "footer"] as const;
+export const BLOCKS = ["header", "buttons", "numbers", "about", "stack", "map", "certs", "timeline", "stats", "snake", "garden", "city", "footer"] as const;
 export type BlockKey = (typeof BLOCKS)[number];
 
 export type Link = { icon: string; label: string; url: string };
@@ -73,7 +73,7 @@ export const DEFAULT_CONFIG: Config = {
   map: { title: "Countries I have worked with", home: "US", countries: ["GB", "DE", "IN"] },
   certs: { title: "Certifications", items: [{ name: "Your first certificate", issuer: "Issuer", year: "2025", icon: "" }] },
   timeline: { title: "Experience", items: [{ role: "Your role", org: "Company", from: "2024", to: "Present", note: "One line about what you did there." }] },
-  on: { header: true, buttons: true, numbers: true, about: false, stack: true, map: false, certs: false, timeline: false, stats: false, snake: false, garden: false, footer: true },
+  on: { header: true, buttons: true, numbers: true, about: false, stack: true, map: false, certs: false, timeline: false, stats: false, snake: false, garden: false, city: false, footer: true },
   order: [...BLOCKS],
 };
 

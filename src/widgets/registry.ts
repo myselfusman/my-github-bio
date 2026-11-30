@@ -1,5 +1,6 @@
 import button from "./button";
 import certs from "./certs";
+import city from "./city";
 import footer from "./footer";
 import garden from "./garden";
 import header from "./header";
@@ -12,7 +13,7 @@ import timeline from "./timeline";
 import worldmap from "./worldmap";
 import type { WidgetDef } from "./types";
 
-export const WIDGETS = [header, section, numbers, stack, button, footer, stats, snake, garden, worldmap, certs, timeline] as unknown as WidgetDef[];
+export const WIDGETS = [header, section, numbers, stack, button, footer, stats, snake, garden, worldmap, certs, timeline, city] as unknown as WidgetDef[];
 
 const BY_ID = new Map(WIDGETS.map((w) => [w.id, w]));
 export const getWidget = (id: string) => BY_ID.get(id);

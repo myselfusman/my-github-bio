@@ -72,3 +72,10 @@ export function prompt(x: number, y: number, user: string, cmd: string, p: Palet
     `<tspan fill="${p.path}">~</tspan><tspan fill="${p.text}">$ ${esc(cmd)}</tspan></text>`
   );
 }
+
+/** Small stable hash (FNV-1a plus a final mix) so similar inputs land far apart. */
+export function hash(s: string): number {
+  let h = [...s].reduce((a, c) => Math.imul(a ^ c.charCodeAt(0), 0x01000193) >>> 0, 0x811c9dc5);
+  h = Math.imul(h ^ (h >>> 16), 0x45d9f3b) >>> 0;
+  return (h ^ (h >>> 13)) >>> 0;
+}

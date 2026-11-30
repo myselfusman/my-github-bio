@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { MOTION, n, svgDoc, text } from "@/lib/svg";
 import { defineWidget } from "../types";
+import { hash } from "../shared";
 
 const CELL = 20;
 const PAD = 24;
@@ -12,13 +13,6 @@ export const schema = z.object({
 
 type Opts = z.output<typeof schema>;
 
-/** Small stable hash so each day keeps its flower colour between renders. */
-const hash = (s: string) => {
-  let h = [...s].reduce((a, c) => Math.imul(a ^ c.charCodeAt(0), 0x01000193) >>> 0, 0x811c9dc5);
-  // Final mix so similar inputs ("s1", "s2") land far apart.
-  h = Math.imul(h ^ (h >>> 16), 0x45d9f3b) >>> 0;
-  return (h ^ (h >>> 13)) >>> 0;
-};
 
 /**
  * Your contribution year as a garden. Dark mode is a night garden (moon, stars,
