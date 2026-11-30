@@ -84,3 +84,25 @@ export const MOTION = {
   pulse: ".pulse{animation:pulse 2s ease-in-out infinite}@keyframes pulse{0%,100%{opacity:.95}50%{opacity:.3}}",
   reduce: "@media (prefers-reduced-motion:reduce){*{animation:none!important}}",
 } as const;
+
+/** Break text into at most `maxLines` lines that fit `maxWidth`; the last one gets an ellipsis if needed. */
+export function wrap(value: string, maxWidth: number, fontSize: number, maxLines = 2, mono = false): string[] {
+  const words = value.split(/\s+/).filter(Boolean);
+  const lines: string[] = [];
+  let cur = "";
+  for (let i = 0; i < words.length; i++) {
+    const next = cur ? `${cur} ${words[i]}` : words[i];
+    if (textWidth(next, fontSize, mono) <= maxWidth || !cur) {
+      cur = next;
+      continue;
+    }
+    lines.push(cur);
+    cur = words[i];
+    if (lines.length === maxLines - 1) {
+      cur = words.slice(i).join(" ");
+      break;
+    }
+  }
+  if (cur) lines.push(cur);
+  return lines.slice(0, maxLines).map((l, i) => (i === maxLines - 1 ? fit(l, maxWidth, fontSize, mono) : l));
+}

@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 import { Builder } from "@/components/builder/Builder";
+import { StartOver } from "@/components/builder/StartOver";
 
 function Logo() {
   const g = ["#166534", "#4ade80", "#22c55e", "#4ade80", "#bbf7d0", "#166534", "#22c55e", "#166534", "#4ade80"];
@@ -22,7 +23,10 @@ export default async function Home() {
           <h1 className="m-0 font-display text-[30px] font-bold tracking-tight">My GitHub Bio</h1>
           <p className="m-0 text-[var(--muted)]">Pick things on the right. Your profile builds itself on the left.</p>
         </div>
-        <a className="btn ml-auto !h-10 text-sm" href="https://github.com/myselfusman/my-github-bio">Star on GitHub</a>
+        <div className="ml-auto flex gap-3">
+          <StartOver />
+          <a className="btn !h-10 text-sm" href="https://github.com/myselfusman/my-github-bio" target="_blank" rel="noopener noreferrer">Star on GitHub</a>
+        </div>
       </header>
       <main>
         <Builder />

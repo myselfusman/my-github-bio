@@ -20,13 +20,15 @@ const NAMES: Record<BlockKey, [string, string]> = {
   snake: ["Contribution snake", "Eats your commit graph. Live"],
   garden: ["Contribution garden", "Your year grows as a garden. Live"],
   map: ["World map", "Countries you have worked with"],
+  certs: ["Certifications", "Your certificates as tickets"],
+  timeline: ["Experience timeline", "Jobs, dates and what you did"],
   footer: ["Footer", "A closing line"],
 };
 
 /** Which panel section edits each widget (used by clicks in the preview). */
 export const SECTION_FOR: Record<BlockKey, string> = {
   header: "sec-you", buttons: "sec-links", numbers: "sec-numbers", about: "sec-stack",
-  stack: "sec-stack", stats: "sec-widgets", snake: "sec-widgets", garden: "sec-widgets", map: "sec-map", footer: "sec-widgets",
+  stack: "sec-stack", stats: "sec-widgets", snake: "sec-widgets", garden: "sec-widgets", map: "sec-map", certs: "sec-certs", timeline: "sec-timeline", footer: "sec-widgets",
 };
 
 const list = (v: string) => v.split(",").map((s) => s.trim()).filter(Boolean);
@@ -171,6 +173,11 @@ export function Panel() {
         )}
       </Section>
 
+      <Section id="sec-motion" title="MOTION">
+        <Switch label="Blinking cursor and pulse" note="A still version is always included" checked={cfg.animate} onChange={() => p({ animate: !cfg.animate })} />
+        <Switch label="Soft glow in corners" checked={cfg.glow} onChange={() => p({ glow: !cfg.glow })} />
+      </Section>
+
       <Section id="sec-colour" title="COLOUR" note={theme.name}>
         <div role="radiogroup" aria-label="Theme" className="grid grid-cols-6 gap-2">
           {THEMES.map((t) => (
@@ -251,6 +258,43 @@ export function Panel() {
         </form>
       </Section>
 
+      <Section id="sec-certs" title="CERTIFICATIONS" note={`${cfg.certs.items.length}`}>
+        <Field id="certs-title" label="Title" value={cfg.certs.title} max={48} onChange={(title) => p({ certs: { ...cfg.certs, title } })} />
+        {cfg.certs.items.map((it, i) => {
+          const edit = (patch: Partial<typeof it>) => p({ certs: { ...cfg.certs, items: cfg.certs.items.map((x, j) => (j === i ? { ...x, ...patch } : x)) } });
+          return (
+            <fieldset key={i} className="grid grid-cols-[1fr_90px] gap-2 rounded-lg border-2 border-slate-200 p-2.5">
+              <legend className="sr-only">Certificate {i + 1}</legend>
+              <input aria-label="Certificate name" className="in !h-[38px] text-sm" maxLength={60} placeholder="Certificate name" value={it.name} onChange={(e) => edit({ name: e.target.value })} />
+              <input aria-label="Year" className="in !h-[38px] text-sm" maxLength={12} placeholder="Year" value={it.year} onChange={(e) => edit({ year: e.target.value })} />
+              <input aria-label="Issuer" className="in !h-[38px] text-sm" maxLength={40} placeholder="Issuer, e.g. Coursera" value={it.issuer} onChange={(e) => edit({ issuer: e.target.value })} />
+              <input aria-label="Icon" className="in !h-[38px] font-mono text-sm" maxLength={40} placeholder="icon: aws" value={it.icon ?? ""} onChange={(e) => edit({ icon: e.target.value.trim().toLowerCase() })} />
+              <button type="button" className="col-span-2 justify-self-end text-[13px] font-semibold text-red-700" onClick={() => p({ certs: { ...cfg.certs, items: cfg.certs.items.filter((_, j) => j !== i) } })}>Remove</button>
+            </fieldset>
+          );
+        })}
+        {cfg.certs.items.length < 15 && <button type="button" className="chip self-start" onClick={() => p({ certs: { ...cfg.certs, items: [...cfg.certs.items, { name: "", issuer: "", year: "", icon: "" }] } })}>+ Add a certificate</button>}
+      </Section>
+
+      <Section id="sec-timeline" title="EXPERIENCE" note={`${cfg.timeline.items.length}`}>
+        <Field id="tl-title" label="Title" value={cfg.timeline.title} max={48} onChange={(title) => p({ timeline: { ...cfg.timeline, title } })} />
+        {cfg.timeline.items.map((it, i) => {
+          const edit = (patch: Partial<typeof it>) => p({ timeline: { ...cfg.timeline, items: cfg.timeline.items.map((x, j) => (j === i ? { ...x, ...patch } : x)) } });
+          return (
+            <fieldset key={i} className="grid grid-cols-2 gap-2 rounded-lg border-2 border-slate-200 p-2.5">
+              <legend className="sr-only">Job {i + 1}</legend>
+              <input aria-label="Role" className="in !h-[38px] text-sm" maxLength={48} placeholder="Role" value={it.role} onChange={(e) => edit({ role: e.target.value })} />
+              <input aria-label="Company" className="in !h-[38px] text-sm" maxLength={48} placeholder="Company" value={it.org} onChange={(e) => edit({ org: e.target.value })} />
+              <input aria-label="From" className="in !h-[38px] text-sm" maxLength={14} placeholder="From, e.g. 2022" value={it.from} onChange={(e) => edit({ from: e.target.value })} />
+              <input aria-label="To" className="in !h-[38px] text-sm" maxLength={14} placeholder="To, or Present" value={it.to} onChange={(e) => edit({ to: e.target.value })} />
+              <input aria-label="What you did" className="in col-span-2 !h-[38px] text-sm" maxLength={120} placeholder="One line about what you did" value={it.note} onChange={(e) => edit({ note: e.target.value })} />
+              <button type="button" className="col-span-2 justify-self-end text-[13px] font-semibold text-red-700" onClick={() => p({ timeline: { ...cfg.timeline, items: cfg.timeline.items.filter((_, j) => j !== i) } })}>Remove</button>
+            </fieldset>
+          );
+        })}
+        {cfg.timeline.items.length < 10 && <button type="button" className="chip self-start" onClick={() => p({ timeline: { ...cfg.timeline, items: [...cfg.timeline.items, { role: "", org: "", from: "", to: "", note: "" }] } })}>+ Add a job</button>}
+      </Section>
+
       <Section id="sec-stack" title="TECH STACK" note={`${cfg.stack.length} picked`}>
         <StackPicker items={cfg.stack} onChange={(stack) => p({ stack })} />
       </Section>
@@ -281,10 +325,6 @@ export function Panel() {
         )}
       </Section>
 
-      <Section id="sec-motion" title="MOTION">
-        <Switch label="Blinking cursor and pulse" note="A still version is always included" checked={cfg.animate} onChange={() => p({ animate: !cfg.animate })} />
-        <Switch label="Soft glow in corners" checked={cfg.glow} onChange={() => p({ glow: !cfg.glow })} />
-      </Section>
     </div>
   );
 }
