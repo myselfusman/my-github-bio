@@ -19,6 +19,7 @@ const NAMES: Record<BlockKey, [string, string]> = {
   stats: ["GitHub stats", "Last 30 days, streaks. Live"],
   snake: ["Contribution snake", "Eats your commit graph. Live"],
   garden: ["Contribution garden", "Your year grows as a garden. Live"],
+  city: ["Infra city", "Server towers that light up. Live"],
   map: ["World map", "Countries you have worked with"],
   certs: ["Certifications", "Your certificates as tickets"],
   timeline: ["Experience timeline", "Jobs, dates and what you did"],
@@ -28,7 +29,7 @@ const NAMES: Record<BlockKey, [string, string]> = {
 /** Which panel section edits each widget (used by clicks in the preview). */
 export const SECTION_FOR: Record<BlockKey, string> = {
   header: "sec-you", buttons: "sec-links", numbers: "sec-numbers", about: "sec-stack",
-  stack: "sec-stack", stats: "sec-widgets", snake: "sec-widgets", garden: "sec-widgets", map: "sec-map", certs: "sec-certs", timeline: "sec-timeline", footer: "sec-widgets",
+  stack: "sec-stack", stats: "sec-widgets", snake: "sec-widgets", garden: "sec-widgets", city: "sec-widgets", map: "sec-map", certs: "sec-certs", timeline: "sec-timeline", footer: "sec-widgets",
 };
 
 const list = (v: string) => v.split(",").map((s) => s.trim()).filter(Boolean);
