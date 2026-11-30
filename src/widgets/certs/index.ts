@@ -53,7 +53,12 @@ export default defineWidget({
       parts.push(`<line x1="${n(x + 84)}" y1="${y + 10}" x2="${n(x + 84)}" y2="${y + CARD_H - 10}" stroke="${p.line}" stroke-width="2" stroke-dasharray="4 5"/>`);
       parts.push(`<circle cx="${n(x + 84)}" cy="${y}" r="7" fill="${p.bg}" stroke="${p.line}"/><circle cx="${n(x + 84)}" cy="${y + CARD_H}" r="7" fill="${p.bg}" stroke="${p.line}"/>`);
       if (it.icon) parts.push(tile(icons, it.icon, x + 20, y + 18, 44, p, it.name));
-      else parts.push(`<circle cx="${n(x + 42)}" cy="${y + 40}" r="18" fill="${p.accent}" opacity="0.2"/>` + text(x + 42, y + 47, "✓", { size: 20, weight: 800, fill: p.accent, anchor: "middle" }));
+      else {
+        // Not every platform has a logo: show the issuer's initials instead.
+        const initials = (it.issuer || it.name).split(/[^\p{L}\p{N}]+/u).filter(Boolean).slice(0, 2).map((w) => [...w][0]!.toUpperCase()).join("") || "✓";
+        parts.push(`<rect x="${x + 20}" y="${y + 18}" width="44" height="44" rx="10" fill="${p.accent}" fill-opacity="0.18" stroke="${p.accent}" stroke-opacity="0.5"/>`);
+        parts.push(text(x + 42, y + 47, initials, { size: initials.length > 1 ? 16 : 20, weight: 800, fill: p.accent, anchor: "middle" }));
+      }
       parts.push(text(x + 42, y + CARD_H - 16, it.year || "CERT", { size: 12, weight: 700, fill: p.muted, font: "mono", anchor: "middle" }));
       const lines = wrap(it.name, cw - 112, 17);
       lines.forEach((l, j) => parts.push(text(x + 100, y + (lines.length === 1 ? 44 : 34) + j * 22, l, { size: 17, weight: 700, fill: p.text })));

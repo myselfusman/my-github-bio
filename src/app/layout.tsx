@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans, Space_Grotesk } from "next/font/google";
 import "./globals.css";
+import { siteUrl } from "@/lib/site";
 
 const sans = IBM_Plex_Sans({ variable: "--font-plex-sans", subsets: ["latin"], weight: ["400", "500", "600"] });
 const mono = IBM_Plex_Mono({ variable: "--font-plex-mono", subsets: ["latin"], weight: ["500", "600"] });
@@ -10,6 +11,8 @@ const description =
   "Build a GitHub profile README in minutes. Pick widgets, fill in your details or import them from GitHub, and copy a profile that looks right in light and dark. Free, open source, no sign-in.";
 
 export const metadata: Metadata = {
+  // Absolute URLs for the share image; Vercel's production address, or localhost in dev.
+  metadataBase: new URL(siteUrl() || "http://localhost:3000"),
   title: "My GitHub Bio: make your GitHub profile README in minutes",
   description,
   applicationName: "My GitHub Bio",
@@ -20,7 +23,7 @@ export const metadata: Metadata = {
     description,
     siteName: "My GitHub Bio",
   },
-  twitter: { card: "summary", title: "My GitHub Bio", description },
+  twitter: { card: "summary_large_image", title: "My GitHub Bio", description },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

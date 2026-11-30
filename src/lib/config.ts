@@ -36,7 +36,7 @@ export type Config = {
   links: Link[];
   /** Repository names (owner is the GitHub username) for project cards. */
   repos: string[];
-  map: { title: string; home: string; countries: string[] };
+  map: { title: string; home: string; countries: string[]; labels: boolean };
   certs: { title: string; items: { name: string; issuer: string; year: string; icon?: string }[] };
   timeline: { title: string; items: { role: string; org: string; from: string; to: string; note: string }[] };
   footer: string;
@@ -81,7 +81,7 @@ export const DEFAULT_CONFIG: Config = {
   ],
   footer: "Thanks for visiting.",
   repos: [],
-  map: { title: "Countries I have worked with", home: "US", countries: ["GB", "DE", "IN"] },
+  map: { title: "Countries I have worked with", home: "US", countries: ["GB", "DE", "IN"], labels: true },
   certs: { title: "Certifications", items: [{ name: "Your first certificate", issuer: "Issuer", year: "2025", icon: "" }] },
   timeline: { title: "Experience", items: [{ role: "Your role", org: "Company", from: "2024", to: "Present", note: "One line about what you did there." }] },
   on: { header: true, buttons: true, numbers: true, about: false, stack: true, repos: false, map: false, certs: false, timeline: false, stats: false, activity: false, footer: true },
@@ -118,3 +118,53 @@ export function migrate(raw: unknown): Config {
     v: 1,
   };
 }
+
+/** A filled-in, clearly fictional profile that shows what every field is for. */
+export const EXAMPLE_CONFIG: Config = migrate({
+  github: "octocat",
+  name: "Sara Malik",
+  role: "Full-stack Developer",
+  skills: "TypeScript, React, Node.js, PostgreSQL & Docker",
+  status: "open to remote roles",
+  facts: ["Lahore, Pakistan", "4 yrs building web apps"],
+  chips: ["react", "node", "postgres", "docker"],
+  look: "clean",
+  theme: "github",
+  numbers: [
+    { value: "4+", label: "Years building" },
+    { value: "30+", label: "Apps shipped" },
+    { value: "6", label: "Countries" },
+  ],
+  stack: [
+    { icon: "typescript", label: "TypeScript" },
+    { icon: "react", label: "React" },
+    { icon: "nodedotjs", label: "Node.js" },
+    { icon: "postgresql", label: "PostgreSQL" },
+    { icon: "docker", label: "Docker" },
+    { icon: "figma", label: "Figma" },
+  ],
+  links: [
+    { icon: "linkedin", label: "LinkedIn", url: "sara-malik-example" },
+    { icon: "gmail", label: "Email", url: "sara@example.com" },
+    { icon: "github", label: "GitHub", url: "octocat" },
+  ],
+  repos: ["Hello-World", "Spoon-Knife"],
+  map: { title: "Clients in 6 countries", home: "PK", countries: ["US", "GB", "DE", "AE", "SA", "CA"], labels: true },
+  certs: {
+    title: "Certifications",
+    items: [
+      { name: "Meta Front-End Developer", issuer: "Coursera", year: "2024", icon: "meta" },
+      { name: "AWS Certified Cloud Practitioner", issuer: "Amazon Web Services", year: "2025", icon: "aws" },
+      { name: "Responsive Web Design", issuer: "freeCodeCamp", year: "2022", icon: "freecodecamp" },
+    ],
+  },
+  timeline: {
+    title: "Experience",
+    items: [
+      { role: "Full-stack Developer", org: "Example Labs", from: "2023", to: "Present", note: "Builds the customer dashboard in React and the APIs behind it in Node.js." },
+      { role: "Frontend Developer", org: "Freelance", from: "2021", to: "2023", note: "Shopify and Next.js stores for small brands." },
+    ],
+  },
+  activity: "snake",
+  on: { header: true, buttons: true, numbers: true, about: true, stack: true, repos: true, map: true, certs: true, timeline: true, stats: true, activity: true, footer: true },
+});

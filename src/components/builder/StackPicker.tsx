@@ -1,17 +1,16 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { loadIcons } from "@/icons/client";
+import { loadIndex } from "@/icons/index-client";
 import { searchIcons, type IndexRow } from "@/icons/search";
 import type { IconMap } from "@/icons/types";
 import { onColour } from "@/themes";
 import { useDragList } from "./useDragList";
 
 type Item = { icon: string; label: string };
-let indexPromise: Promise<IndexRow[]> | null = null;
-const loadIndex = () => (indexPromise ??= fetch("/icon-index.json").then((r) => r.json() as Promise<IndexRow[]>));
 
 /** A brand tile as an <img>; the body was sanitised when the catalogue was built. */
-function tileSrc(icons: IconMap, key: string, hex: string): string {
+export function tileSrc(icons: IconMap, key: string, hex: string): string {
   const ic = icons[key];
   const bg = `#${hex}`;
   const glyph = ic ? `<svg x="10" y="10" width="28" height="28" viewBox="${ic.v}"><g fill="${onColour(bg)}">${ic.b}</g></svg>` : "";

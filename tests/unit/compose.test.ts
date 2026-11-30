@@ -99,3 +99,12 @@ describe("contribution graph", () => {
     expect(compose(c).find((b) => b.key === "activity")!.items[0].widget).toBe("garden");
   });
 });
+
+describe("example profile", () => {
+  it("turns every widget on with options each widget accepts", async () => {
+    const { EXAMPLE_CONFIG } = await import("@/lib/config");
+    const blocks = compose(EXAMPLE_CONFIG);
+    expect(blocks.length).toBeGreaterThan(10);
+    for (const b of blocks) for (const it of b.items) expect(() => parseOptions(it.widget, it.options)).not.toThrow();
+  });
+});

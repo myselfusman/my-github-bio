@@ -9,6 +9,7 @@ import { THEMES } from "@/themes";
 import { LOOKS } from "@/widgets/shared";
 import { useProfile } from "@/store/profile";
 import { COUNTRY_CODES, countryName } from "@/widgets/worldmap";
+import { IconField } from "./IconField";
 import { StackPicker } from "./StackPicker";
 import { useDragList } from "./useDragList";
 
@@ -317,6 +318,7 @@ export function Panel() {
             {COUNTRY_CODES.map((c) => <option key={c} value={c}>{countryName(c)}</option>)}
           </select>
         </div>
+        <Switch label="Show country names" note="Your home country is always named" checked={cfg.map.labels} onChange={() => p({ map: { ...cfg.map, labels: !cfg.map.labels } })} />
         <ul className="m-0 flex list-none flex-wrap gap-2 p-0" aria-label="Countries on the map">
           {cfg.map.countries.map((c) => (
             <li key={c} className="chip chip-on">
@@ -350,10 +352,13 @@ export function Panel() {
           return (
             <fieldset key={i} className="grid grid-cols-[1fr_90px] gap-2 rounded-lg border-2 border-slate-200 p-2.5">
               <legend className="sr-only">Certificate {i + 1}</legend>
-              <input aria-label="Certificate name" className="in !h-[38px] text-sm" maxLength={60} placeholder="Certificate name" value={it.name} onChange={(e) => edit({ name: e.target.value })} />
+              <input aria-label="Certificate name" className="in !h-[38px] text-sm" maxLength={60} placeholder="Certificate name, e.g. AWS Cloud Practitioner" value={it.name} onChange={(e) => edit({ name: e.target.value })} />
               <input aria-label="Year" className="in !h-[38px] text-sm" maxLength={12} placeholder="Year" value={it.year} onChange={(e) => edit({ year: e.target.value })} />
-              <input aria-label="Issuer" className="in !h-[38px] text-sm" maxLength={40} placeholder="Issuer, e.g. Coursera" value={it.issuer} onChange={(e) => edit({ issuer: e.target.value })} />
-              <input aria-label="Icon" className="in !h-[38px] font-mono text-sm" maxLength={40} placeholder="icon: aws" value={it.icon ?? ""} onChange={(e) => edit({ icon: e.target.value.trim().toLowerCase() })} />
+              <input aria-label="Issuer" className="in col-span-2 !h-[38px] text-sm" maxLength={40} placeholder="Who gave it, e.g. Coursera" value={it.issuer} onChange={(e) => edit({ issuer: e.target.value })} />
+              <div className="col-span-2">
+                <label className="lbl !mb-1 !text-[12px]" htmlFor={`cert-icon-${i}`}>Logo (optional): the platform or the subject</label>
+                <IconField id={`cert-icon-${i}`} value={it.icon ?? ""} onChange={(icon) => edit({ icon })} fallbackNote="The card will show the issuer's initials instead." />
+              </div>
               <button type="button" className="col-span-2 justify-self-end text-[13px] font-semibold text-red-700" onClick={() => p({ certs: { ...cfg.certs, items: cfg.certs.items.filter((_, j) => j !== i) } })}>Remove</button>
             </fieldset>
           );

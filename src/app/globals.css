@@ -68,4 +68,8 @@ h1, h2 { text-wrap: balance; }
   .shot { display: block; outline: 1px solid oklch(1 0 0 / .1); outline-offset: -1px; }
 }
 
+/* footer heart: a slow beat, off for reduced motion */
+.heart { animation: beat 1.6s ease-in-out infinite; transform-origin: center; }
+@keyframes beat { 0%, 60%, 100% { transform: scale(1); } 20% { transform: scale(1.22); } 40% { transform: scale(0.95); } }
+
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
