@@ -15,6 +15,7 @@ describe("toImported", () => {
     expect(r).toMatchObject({ name: "Octo Cat", bio: "I build things", location: "Lahore" });
     expect(r.stack.map((s) => s.icon)).toEqual(["python", "docker", "gnubash"]);
     expect(r.links.map((l) => l.label)).toEqual(["GitHub", "Portfolio", "X"]);
+    expect(r.repos).toEqual([]);
   });
 });
 

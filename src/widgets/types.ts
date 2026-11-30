@@ -10,6 +10,8 @@ export type RenderCtx = {
   animate: boolean;
   /** GitHub data for dynamic widgets (contribution days). */
   days?: import("@/lib/contrib").Day[];
+  /** Repository facts for the repo card. */
+  repo?: import("@/lib/repo").RepoData;
 };
 
 export type WidgetCategory = "intro" | "skills" | "contact" | "stats" | "story" | "layout";
@@ -21,6 +23,8 @@ export interface WidgetDef<S extends z.ZodType = z.ZodType> {
   category: WidgetCategory;
   /** static widgets need no GitHub data; dynamic ones fetch it server-side. */
   kind: "static" | "dynamic";
+  /** What a dynamic widget reads from GitHub (default: the contribution graph). */
+  source?: "contributions" | "repo";
   schema: S;
   /** Icon keys the options refer to, so callers can load just those. */
   icons(o: z.output<S>): string[];

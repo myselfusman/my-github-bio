@@ -84,7 +84,7 @@ export function Preview() {
               el?.scrollIntoView({ behavior: "smooth", block: "start" });
               el?.focus({ preventScroll: true });
             }}
-            className={`relative block w-full cursor-pointer rounded-2xl text-left hover:outline-2 hover:outline-offset-4 hover:outline-dashed hover:outline-slate-500 ${b.inline ? "flex flex-wrap justify-center gap-0.5" : ""} ${justAdded === b.key ? "outline-[3px] outline-offset-4 outline-[var(--leaf)] outline" : ""}`}
+            className={`relative block w-full cursor-pointer rounded-2xl text-left hover:outline-2 hover:outline-offset-4 hover:outline-dashed hover:outline-slate-500 ${b.inline ? "flex flex-wrap justify-center gap-0.5" : b.grid ? "grid grid-cols-2 gap-3" : ""} ${justAdded === b.key ? "outline-[3px] outline-offset-4 outline-[var(--leaf)] outline" : ""}`}
           >
             {justAdded === b.key && (
               <span className="absolute -top-5 right-2 z-10 rounded-md border-2 border-[var(--ink)] bg-[var(--leaf)] px-2 font-mono text-xs font-semibold">just added</span>

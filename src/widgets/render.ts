@@ -10,6 +10,7 @@ export type RenderInput = {
   accent?: string;
   animate?: boolean;
   days?: import("@/lib/contrib").Day[];
+  repo?: import("@/lib/repo").RepoData;
 };
 
 export class WidgetError extends Error {
@@ -39,5 +40,6 @@ export function renderWidget(input: RenderInput, icons: IconMap): string {
     icons,
     animate: input.animate ?? true,
     days: input.days,
+    repo: input.repo,
   });
 }
