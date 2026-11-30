@@ -22,7 +22,7 @@ export default async function Home() {
           <h1 className="m-0 font-display text-[30px] font-bold tracking-tight">My GitHub Bio</h1>
           <p className="m-0 text-[var(--muted)]">Pick things on the right. Your profile builds itself on the left.</p>
         </div>
-        <a className="btn ml-auto !h-10 text-sm" href="https://github.com/myselfusman/my-github-bio">Star on GitHub</a>
+        <a className="btn ml-auto !h-10 text-sm" href="https://github.com/myselfusman/my-github-bio" target="_blank" rel="noopener noreferrer">Star on GitHub</a>
       </header>
       <main>
         <Builder />

@@ -95,7 +95,7 @@ Each one is a task: renderer, schema, tests, thumbnail and gallery entry.
 - [ ] **E3 Project card with branch count** (S).
 - [x] **E4 Snake** (hosted; self-hosted workflow still to do) (M). Hosted renderer, plus the `Platane/snk` workflow for self-hosting.
 - [x] **E5 World map of clients** (M). Natural Earth dots generated at build time.
-- [ ] **E6 Certifications and timeline** (M).
+- [x] **E6 Certifications and timeline** (M).
 - [ ] **E7 Infra city** (L). Seeded generative SVG with no `animateTransform`.
 
 ## Phase F: Ship

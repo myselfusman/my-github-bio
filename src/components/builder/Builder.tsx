@@ -24,6 +24,7 @@ export function Builder() {
   const [ready, setReady] = useState(false);
   const [note, setNote] = useState("");
   const cfg = useProfile((s) => s.cfg);
+  const reset = useProfile((s) => s.reset);
 
   // Read the saved profile only in the browser, after the first paint, so the
   // server and client render the same HTML.
@@ -68,6 +69,18 @@ export function Builder() {
           <button type="button" className="btn btn-go flex-[2]" onClick={copy} disabled={!ready || count === 0}>Copy README</button>
           <button type="button" className="btn flex-1" onClick={download} disabled={!ready || count === 0}>Download ZIP</button>
         </div>
+        <button
+          type="button"
+          className="self-start text-sm font-semibold text-red-700 underline-offset-2 hover:underline"
+          onClick={() => {
+            if (window.confirm("Start over? Everything you have filled in will be cleared.")) {
+              reset();
+              flash("Cleared. Start again from the You section.");
+            }
+          }}
+        >
+          Start over
+        </button>
         <p className="m-0 text-sm text-[var(--muted)]" role="status">
           {note || `${count} widgets, light and dark. Copy keeps the images on this site; the ZIP puts them in your own repository.`}
         </p>

@@ -1,7 +1,7 @@
 import type { Look } from "@/widgets/shared";
 
 /** Widgets the builder can switch on, in their default order. */
-export const BLOCKS = ["header", "buttons", "numbers", "about", "stack", "map", "stats", "snake", "garden", "footer"] as const;
+export const BLOCKS = ["header", "buttons", "numbers", "about", "stack", "map", "certs", "timeline", "stats", "snake", "garden", "footer"] as const;
 export type BlockKey = (typeof BLOCKS)[number];
 
 export type Link = { icon: string; label: string; url: string };
@@ -31,6 +31,8 @@ export type Config = {
   learning: { icon: string; label: string }[];
   links: Link[];
   map: { title: string; home: string; countries: string[] };
+  certs: { title: string; items: { name: string; issuer: string; year: string; icon?: string }[] };
+  timeline: { title: string; items: { role: string; org: string; from: string; to: string; note: string }[] };
   footer: string;
   on: Record<BlockKey, boolean>;
   /** Order of the widgets in the README. */
@@ -69,7 +71,9 @@ export const DEFAULT_CONFIG: Config = {
   ],
   footer: "Thanks for visiting.",
   map: { title: "Countries I have worked with", home: "US", countries: ["GB", "DE", "IN"] },
-  on: { header: true, buttons: true, numbers: true, about: false, stack: true, map: false, stats: false, snake: false, garden: false, footer: true },
+  certs: { title: "Certifications", items: [{ name: "Your first certificate", issuer: "Issuer", year: "2025", icon: "" }] },
+  timeline: { title: "Experience", items: [{ role: "Your role", org: "Company", from: "2024", to: "Present", note: "One line about what you did there." }] },
+  on: { header: true, buttons: true, numbers: true, about: false, stack: true, map: false, certs: false, timeline: false, stats: false, snake: false, garden: false, footer: true },
   order: [...BLOCKS],
 };
 
@@ -79,5 +83,5 @@ export function migrate(raw: unknown): Config {
   // Keep the user's order, drop unknown keys, append widgets added since they saved.
   const order = (c.order ?? []).filter((k): k is BlockKey => (BLOCKS as readonly string[]).includes(k));
   for (const k of BLOCKS) if (!order.includes(k)) order.push(k);
-  return { ...DEFAULT_CONFIG, ...c, prompt: { ...DEFAULT_CONFIG.prompt, ...c.prompt }, map: { ...DEFAULT_CONFIG.map, ...c.map }, on: { ...DEFAULT_CONFIG.on, ...c.on }, order, v: 1 };
+  return { ...DEFAULT_CONFIG, ...c, prompt: { ...DEFAULT_CONFIG.prompt, ...c.prompt }, map: { ...DEFAULT_CONFIG.map, ...c.map }, certs: { ...DEFAULT_CONFIG.certs, ...c.certs }, timeline: { ...DEFAULT_CONFIG.timeline, ...c.timeline }, on: { ...DEFAULT_CONFIG.on, ...c.on }, order, v: 1 };
 }
