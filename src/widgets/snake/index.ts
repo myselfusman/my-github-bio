@@ -7,12 +7,20 @@ const STEP = 15;
 const PAD = 20;
 const TOP = 38;
 const BAR = 26; // progress bar area under the grid
-const SPEED = 75; // px per second along the grid: about five cells a second
+const SPEED = 150; // px per second along the grid: ten cells a second, like the popular Platane snake
 const BODY = 7; // segments, head included
 /** Animation timing needs more precision than layout: 0.01 of a 2-minute loop is over a second. */
 const kt = (v: number) => +v.toFixed(5);
 
+/** GitHub's own contribution greens, empty cell first. */
+const GREEN = {
+  dark: ["#161b22", "#0e4429", "#006d32", "#26a641", "#39d353"],
+  light: ["#ebedf0", "#9be9a8", "#40c463", "#30a14e", "#216e39"],
+};
+
 export const schema = z.object({
+  /** "green" uses GitHub's own colours; "theme" uses the chosen theme's accent. */
+  colors: z.enum(["green", "theme"]).default("green"),
   login: z.string().trim().regex(/^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i).default("octocat"),
 });
 
@@ -33,7 +41,9 @@ export default defineWidget({
   schema,
   icons: () => [],
   alt: (o: Opts) => `Contribution graph of ${o.login}, eaten by a snake`,
-  render(o, { p, days = [], animate }) {
+  render(o, { p, mode, days = [], animate }) {
+    const green = o.colors === "green" ? GREEN[mode] : null;
+    const empty = green ? green[0] : p.line;
     const offset = days.length ? new Date(days[0].date).getUTCDay() : 0;
     const weeks = Math.max(1, Math.ceil((days.length + offset) / 7));
     const W = PAD * 2 + weeks * STEP;
@@ -73,7 +83,7 @@ export default defineWidget({
     days.forEach((d, i) => {
       const { x, y } = cell(i);
       // An empty plot underneath; a coloured day on top that pops when eaten.
-      parts.push(`<rect x="${x}" y="${y}" width="${CELL}" height="${CELL}" rx="2.5" fill="${p.line}"/>`);
+      parts.push(`<rect x="${x}" y="${y}" width="${CELL}" height="${CELL}" rx="2.5" fill="${empty}"/>`);
       if (!d.level) return;
       const t = animate ? when.get(i) : undefined;
       const c = CELL / 2;
@@ -82,7 +92,7 @@ export default defineWidget({
           ? ""
           : `<animateTransform attributeName="transform" type="scale" dur="${n(loop)}s" repeatCount="indefinite" calcMode="linear" ` +
             `values="1;1;1.35;0;0;1" keyTimes="0;${kt(Math.max(0, t - 0.003))};${kt(t)};${kt(Math.min(0.99, t + 0.004))};0.995;1"/>`;
-      parts.push(`<g transform="translate(${x + c} ${y + c})"><rect x="${-c}" y="${-c}" width="${CELL}" height="${CELL}" rx="2.5" fill="${p.accent}" fill-opacity="${shade[d.level]}">${pop}</rect></g>`);
+      parts.push(`<g transform="translate(${x + c} ${y + c})"><rect x="${-c}" y="${-c}" width="${CELL}" height="${CELL}" rx="2.5" fill="${green ? green[d.level] : p.accent}" fill-opacity="${green ? 1 : shade[d.level]}">${pop}</rect></g>`);
     });
 
     // Progress bar: how much of the year has been eaten, quietest days first.

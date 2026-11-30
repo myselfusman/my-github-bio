@@ -101,16 +101,16 @@ const STYLE_INFO: Record<ActivityStyle, [string, string]> = {
 };
 
 /** Contribution-graph style picker; each card shows that style drawn with a sample year. */
-function ActivityPicker({ value, onChange, theme, accent }: { value: ActivityStyle; onChange: (s: ActivityStyle) => void; theme: string; accent: string }) {
+function ActivityPicker({ value, onChange, theme, accent, colors }: { value: ActivityStyle; onChange: (s: ActivityStyle) => void; theme: string; accent: string; colors: "green" | "theme" }) {
   const thumbs = useMemo(() => {
     const days = sampleDays();
     return Object.fromEntries(
       ACTIVITY_STYLES.map((s) => {
-        const svg = renderWidget({ widget: s, options: { login: "you" }, theme, mode: "dark", accent: /^#[0-9a-f]{6}$/i.test(accent) ? accent : undefined, animate: false, days }, {});
+        const svg = renderWidget({ widget: s, options: s === "snake" ? { login: "you", colors } : { login: "you" }, theme, mode: "dark", accent: /^#[0-9a-f]{6}$/i.test(accent) ? accent : undefined, animate: false, days }, {});
         return [s, `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`];
       }),
     ) as Record<ActivityStyle, string>;
-  }, [theme, accent]);
+  }, [theme, accent, colors]);
   return (
     <div role="radiogroup" aria-label="Contribution graph style" className="flex flex-col gap-3">
       {ACTIVITY_STYLES.map((s) => (
@@ -253,7 +253,26 @@ export function Panel() {
 
       <Section id="sec-activity" title="CONTRIBUTION GRAPH" note={STYLE_INFO[cfg.activity][0]}>
         <p className="m-0 text-[13px] text-[var(--muted)]">Pick a style. The cards use a sample year; your profile uses your real one{cfg.github ? "" : " once you add your GitHub username"}.</p>
-        <ActivityPicker value={cfg.activity} onChange={(activity) => p({ activity, on: { ...cfg.on, activity: true } })} theme={cfg.theme} accent={cfg.accent} />
+        <ActivityPicker value={cfg.activity} onChange={(activity) => p({ activity, on: { ...cfg.on, activity: true } })} theme={cfg.theme} accent={cfg.accent} colors={cfg.activityColors} />
+        {cfg.activity === "snake" && (
+          <div role="radiogroup" aria-label="Snake square colours" className="grid grid-cols-2 gap-2">
+            {([["green", "GitHub green", "Looks like your real graph"], ["theme", "Match theme", "Uses your theme colour"]] as const).map(([v, label, note]) => (
+              <label key={v} className="pick !p-2.5">
+                <input type="radio" name="activity-colors" checked={cfg.activityColors === v} onChange={() => p({ activityColors: v })} />
+                <span className="flex items-center gap-2 font-semibold">
+                  <span aria-hidden="true" className="flex gap-0.5">
+                    {(v === "green" ? ["#0e4429", "#006d32", "#26a641", "#39d353"] : [0.38, 0.58, 0.78, 1].map(() => "var(--leaf)")).map((col, i) => (
+                      <span key={i} className="size-2.5 rounded-sm" style={{ background: v === "green" ? col : `color-mix(in srgb, ${THEMES.find((t) => t.id === cfg.theme)?.dark.accent ?? "#22d3ee"} ${[38, 58, 78, 100][i]}%, #161b22)` }} />
+                    ))}
+                  </span>
+                  {label}
+                </span>
+                <span className="block text-[12px] text-[var(--muted)]">{note}</span>
+                <Tick />
+              </label>
+            ))}
+          </div>
+        )}
       </Section>
 
       <Section id="sec-numbers" title="NUMBERS" note={`${cfg.numbers.length}`}>

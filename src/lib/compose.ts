@@ -70,7 +70,7 @@ export function compose(c: Config): Block[] {
     about: () => ({ items: [{ widget: "section", options: { look, ...prompt, path: "stack", title: "Tech stack" } }] }),
     stack: () => ({ items: groups.length ? [{ widget: "stack", options: { look, ...prompt, groups } }] : [] }),
     stats: () => ({ items: gh ? [{ widget: "stats", options: { look, login: gh } }] : [] }),
-    activity: () => ({ items: gh ? [{ widget: c.activity, options: { login: gh } }] : [] }),
+    activity: () => ({ items: gh ? [{ widget: c.activity, options: c.activity === "snake" ? { login: gh, colors: c.activityColors } : { login: gh } }] : [] }),
     repos: () => ({
       grid: true,
       items: gh ? c.repos.map((r) => ({ widget: "repo", options: { look, login: gh, repo: r }, href: `https://github.com/${gh}/${r}`, width: "49%" })) : [],

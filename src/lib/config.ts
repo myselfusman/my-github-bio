@@ -42,6 +42,8 @@ export type Config = {
   footer: string;
   /** Which contribution graph to show: snake, garden or infra city. */
   activity: ActivityStyle;
+  /** Snake squares in GitHub green or in the theme colour. */
+  activityColors: "green" | "theme";
   on: Record<BlockKey, boolean>;
   /** Order of the widgets in the README. */
   order: BlockKey[];
@@ -84,6 +86,7 @@ export const DEFAULT_CONFIG: Config = {
   timeline: { title: "Experience", items: [{ role: "Your role", org: "Company", from: "2024", to: "Present", note: "One line about what you did there." }] },
   on: { header: true, buttons: true, numbers: true, about: false, stack: true, repos: false, map: false, certs: false, timeline: false, stats: false, activity: false, footer: true },
   activity: "snake",
+  activityColors: "green",
   order: [...BLOCKS],
 };
 
