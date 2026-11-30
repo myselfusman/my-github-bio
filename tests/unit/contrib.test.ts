@@ -42,3 +42,12 @@ describe("live widgets with data", () => {
         if (widget === "snake") expect(svg.includes("animateMotion")).toBe(animate);
       });
 });
+
+describe("infra city", () => {
+  it("labels every tower and marks the months", () => {
+    const svg = renderWidget({ widget: "city", options: { login: "octo" }, theme: "midnight", mode: "dark", days }, {});
+    expect(XMLValidator.validate(svg)).toBe(true);
+    expect((svg.match(/<title>[A-Z][a-z]{2} \d{4}, week \d/g) ?? []).length).toBeGreaterThan(50);
+    expect(svg).toMatch(/>Jan 26</);
+  });
+});
