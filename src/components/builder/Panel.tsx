@@ -1,7 +1,9 @@
 "use client";
-import { useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
+import { sampleDays } from "@/lib/contrib";
+import { renderWidget } from "@/widgets/render";
 import { linkUrl } from "@/lib/compose";
-import { type BlockKey, type Config } from "@/lib/config";
+import { ACTIVITY_STYLES, type ActivityStyle, type BlockKey, type Config } from "@/lib/config";
 import type { Imported } from "@/lib/github";
 import { THEMES } from "@/themes";
 import { LOOKS } from "@/widgets/shared";
@@ -17,9 +19,7 @@ const NAMES: Record<BlockKey, [string, string]> = {
   about: ["Section header", "A title above your stack"],
   stack: ["Tech stack", "Brand icon tiles"],
   stats: ["GitHub stats", "Last 30 days, streaks. Live"],
-  snake: ["Contribution snake", "Eats your commit graph. Live"],
-  garden: ["Contribution garden", "Your year grows as a garden. Live"],
-  city: ["Infra city", "Server towers that light up. Live"],
+  activity: ["Contribution graph", "Snake, garden or infra city. Live"],
   repos: ["Project cards", "Your repositories, with branches. Live"],
   map: ["World map", "Countries you have worked with"],
   certs: ["Certifications", "Your certificates as tickets"],
@@ -30,7 +30,7 @@ const NAMES: Record<BlockKey, [string, string]> = {
 /** Which panel section edits each widget (used by clicks in the preview). */
 export const SECTION_FOR: Record<BlockKey, string> = {
   header: "sec-you", buttons: "sec-links", numbers: "sec-numbers", about: "sec-stack",
-  stack: "sec-stack", stats: "sec-widgets", snake: "sec-widgets", garden: "sec-widgets", city: "sec-widgets", repos: "sec-repos", map: "sec-map", certs: "sec-certs", timeline: "sec-timeline", footer: "sec-widgets",
+  stack: "sec-stack", stats: "sec-widgets", activity: "sec-activity", repos: "sec-repos", map: "sec-map", certs: "sec-certs", timeline: "sec-timeline", footer: "sec-widgets",
 };
 
 const list = (v: string) => v.split(",").map((s) => s.trim()).filter(Boolean);
@@ -93,6 +93,41 @@ const Tick = () => (
     <svg width="12" height="12" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
   </span>
 );
+
+const STYLE_INFO: Record<ActivityStyle, [string, string]> = {
+  snake: ["Snake", "Eats your days, quietest first"],
+  garden: ["Garden", "Plants grow where you committed"],
+  city: ["Infra city", "A server tower for every week"],
+};
+
+/** Contribution-graph style picker; each card shows that style drawn with a sample year. */
+function ActivityPicker({ value, onChange, theme, accent }: { value: ActivityStyle; onChange: (s: ActivityStyle) => void; theme: string; accent: string }) {
+  const thumbs = useMemo(() => {
+    const days = sampleDays();
+    return Object.fromEntries(
+      ACTIVITY_STYLES.map((s) => {
+        const svg = renderWidget({ widget: s, options: { login: "you" }, theme, mode: "dark", accent: /^#[0-9a-f]{6}$/i.test(accent) ? accent : undefined, animate: false, days }, {});
+        return [s, `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`];
+      }),
+    ) as Record<ActivityStyle, string>;
+  }, [theme, accent]);
+  return (
+    <div role="radiogroup" aria-label="Contribution graph style" className="flex flex-col gap-3">
+      {ACTIVITY_STYLES.map((s) => (
+        <label key={s} className="pick">
+          <input type="radio" name="activity" checked={value === s} onChange={() => onChange(s)} />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={thumbs[s]} alt="" className="block w-full rounded-md bg-[#0d1117]" />
+          <span className="mt-1.5 flex items-baseline justify-between gap-2 px-1">
+            <b className="font-semibold">{STYLE_INFO[s][0]}</b>
+            <span className="text-[13px] text-[var(--muted)]">{STYLE_INFO[s][1]}</span>
+          </span>
+          <Tick />
+        </label>
+      ))}
+    </div>
+  );
+}
 
 export function Panel() {
   const cfg = useProfile((s) => s.cfg);
@@ -214,6 +249,11 @@ export function Panel() {
           ))}
         </ol>
         <Field id="footer" label="Footer text" value={cfg.footer} max={60} onChange={(footer) => p({ footer })} />
+      </Section>
+
+      <Section id="sec-activity" title="CONTRIBUTION GRAPH" note={STYLE_INFO[cfg.activity][0]}>
+        <p className="m-0 text-[13px] text-[var(--muted)]">Pick a style. The cards use a sample year; your profile uses your real one{cfg.github ? "" : " once you add your GitHub username"}.</p>
+        <ActivityPicker value={cfg.activity} onChange={(activity) => p({ activity, on: { ...cfg.on, activity: true } })} theme={cfg.theme} accent={cfg.accent} />
       </Section>
 
       <Section id="sec-numbers" title="NUMBERS" note={`${cfg.numbers.length}`}>

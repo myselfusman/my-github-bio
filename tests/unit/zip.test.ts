@@ -39,7 +39,7 @@ describe("profile ZIP with the real renderer", () => {
     const { XMLValidator } = await import("fast-xml-parser");
     const { loadIcons } = await import("@/icons/server");
     const { parseOptions, renderWidget } = await import("@/widgets/render");
-    const full = migrate({ ...cfg, on: { header: true, buttons: true, numbers: true, about: true, stack: true, repos: false, map: false, certs: false, timeline: false, stats: false, snake: false, garden: false, city: false, footer: true } });
+    const full = migrate({ ...cfg, on: { header: true, buttons: true, numbers: true, about: true, stack: true, repos: false, map: false, certs: false, timeline: false, stats: false, activity: false, footer: true } });
     const real = profileFiles(
       full,
       (it, mode) => {
@@ -55,7 +55,7 @@ describe("profile ZIP with the real renderer", () => {
 });
 
 describe("self-hosted live widgets", () => {
-  const live = migrate({ github: "octo", repos: ["demo"], on: { ...DEFAULT_CONFIG.on, stats: true, snake: true, repos: true } });
+  const live = migrate({ github: "octo", repos: ["demo"], on: { ...DEFAULT_CONFIG.on, stats: true, activity: true, repos: true } });
   const out = profileFiles(live, (it) => `<svg data-w="${it.widget}"/>`, (it) => it.widget, "https://my-github-bio.vercel.app");
 
   it("adds a workflow whose files match the README images", async () => {

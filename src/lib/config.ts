@@ -1,8 +1,12 @@
 import type { Look } from "@/widgets/shared";
 
 /** Widgets the builder can switch on, in their default order. */
-export const BLOCKS = ["header", "buttons", "numbers", "about", "stack", "repos", "map", "certs", "timeline", "stats", "snake", "garden", "city", "footer"] as const;
+export const BLOCKS = ["header", "buttons", "numbers", "about", "stack", "repos", "map", "certs", "timeline", "stats", "activity", "footer"] as const;
 export type BlockKey = (typeof BLOCKS)[number];
+
+/** The three ways to draw the contribution graph. */
+export const ACTIVITY_STYLES = ["snake", "garden", "city"] as const;
+export type ActivityStyle = (typeof ACTIVITY_STYLES)[number];
 
 export type Link = { icon: string; label: string; url: string };
 
@@ -36,6 +40,8 @@ export type Config = {
   certs: { title: string; items: { name: string; issuer: string; year: string; icon?: string }[] };
   timeline: { title: string; items: { role: string; org: string; from: string; to: string; note: string }[] };
   footer: string;
+  /** Which contribution graph to show: snake, garden or infra city. */
+  activity: ActivityStyle;
   on: Record<BlockKey, boolean>;
   /** Order of the widgets in the README. */
   order: BlockKey[];
@@ -76,15 +82,36 @@ export const DEFAULT_CONFIG: Config = {
   map: { title: "Countries I have worked with", home: "US", countries: ["GB", "DE", "IN"] },
   certs: { title: "Certifications", items: [{ name: "Your first certificate", issuer: "Issuer", year: "2025", icon: "" }] },
   timeline: { title: "Experience", items: [{ role: "Your role", org: "Company", from: "2024", to: "Present", note: "One line about what you did there." }] },
-  on: { header: true, buttons: true, numbers: true, about: false, stack: true, repos: false, map: false, certs: false, timeline: false, stats: false, snake: false, garden: false, city: false, footer: true },
+  on: { header: true, buttons: true, numbers: true, about: false, stack: true, repos: false, map: false, certs: false, timeline: false, stats: false, activity: false, footer: true },
+  activity: "snake",
   order: [...BLOCKS],
 };
 
 /** Fill any missing keys from defaults; the place to add migrations. */
 export function migrate(raw: unknown): Config {
-  const c = (raw && typeof raw === "object" ? raw : {}) as Partial<Config>;
-  // Keep the user's order, drop unknown keys, append widgets added since they saved.
-  const order = (c.order ?? []).filter((k): k is BlockKey => (BLOCKS as readonly string[]).includes(k));
+  const c = (raw && typeof raw === "object" ? raw : {}) as Partial<Config> & { on?: Record<string, boolean>; order?: string[] };
+  const on = { ...DEFAULT_CONFIG.on, ...c.on } as Record<string, boolean>;
+  // Older saves had snake, garden and city as separate widgets: fold them into one.
+  const oldStyle = ACTIVITY_STYLES.find((s) => on[s]);
+  let activity: ActivityStyle = ACTIVITY_STYLES.includes(c.activity as ActivityStyle) ? (c.activity as ActivityStyle) : "snake";
+  if (oldStyle && c.on && !("activity" in c.on)) {
+    on.activity = true;
+    activity = oldStyle;
+  }
+  const raworder = (c.order ?? []).map((k) => ((ACTIVITY_STYLES as readonly string[]).includes(k) ? "activity" : k));
+  const order = [...new Set(raworder)].filter((k): k is BlockKey => (BLOCKS as readonly string[]).includes(k));
   for (const k of BLOCKS) if (!order.includes(k)) order.push(k);
-  return { ...DEFAULT_CONFIG, ...c, prompt: { ...DEFAULT_CONFIG.prompt, ...c.prompt }, map: { ...DEFAULT_CONFIG.map, ...c.map }, certs: { ...DEFAULT_CONFIG.certs, ...c.certs }, timeline: { ...DEFAULT_CONFIG.timeline, ...c.timeline }, on: { ...DEFAULT_CONFIG.on, ...c.on }, order, v: 1 };
+  const cleanOn = Object.fromEntries(BLOCKS.map((k) => [k, !!on[k]])) as Record<BlockKey, boolean>;
+  return {
+    ...DEFAULT_CONFIG,
+    ...c,
+    prompt: { ...DEFAULT_CONFIG.prompt, ...c.prompt },
+    map: { ...DEFAULT_CONFIG.map, ...c.map },
+    certs: { ...DEFAULT_CONFIG.certs, ...c.certs },
+    timeline: { ...DEFAULT_CONFIG.timeline, ...c.timeline },
+    activity,
+    on: cleanOn,
+    order,
+    v: 1,
+  };
 }

@@ -6,6 +6,7 @@ const CELL = 12;
 const STEP = 15;
 const PAD = 20;
 const TOP = 38;
+const BAR = 26; // progress bar area under the grid
 const SPEED = 75; // px per second along the grid: about five cells a second
 const BODY = 7; // segments, head included
 /** Animation timing needs more precision than layout: 0.01 of a 2-minute loop is over a second. */
@@ -36,7 +37,7 @@ export default defineWidget({
     const offset = days.length ? new Date(days[0].date).getUTCDay() : 0;
     const weeks = Math.max(1, Math.ceil((days.length + offset) / 7));
     const W = PAD * 2 + weeks * STEP;
-    const H = TOP + 7 * STEP + PAD;
+    const H = TOP + 7 * STEP + PAD + BAR;
     const cell = (i: number) => {
       const k = i + offset;
       return { x: PAD + Math.floor(k / 7) * STEP, y: TOP + (k % 7) * STEP };
@@ -71,16 +72,27 @@ export default defineWidget({
     parts.push(text(PAD, 24, `${total} contributions in the past year`, { size: 14, fill: p.muted, font: "mono" }));
     days.forEach((d, i) => {
       const { x, y } = cell(i);
+      // An empty plot underneath; a coloured day on top that pops when eaten.
+      parts.push(`<rect x="${x}" y="${y}" width="${CELL}" height="${CELL}" rx="2.5" fill="${p.line}"/>`);
+      if (!d.level) return;
       const t = animate ? when.get(i) : undefined;
-      const fill = d.level ? p.accent : p.line;
-      const op = d.level ? shade[d.level] : 1;
-      const eat =
+      const c = CELL / 2;
+      const pop =
         t === undefined
           ? ""
-          : `<animate attributeName="fill" dur="${n(loop)}s" repeatCount="indefinite" calcMode="discrete" values="${fill};${p.line};${fill}" keyTimes="0;${kt(t)};0.995"/>` +
-            `<animate attributeName="fill-opacity" dur="${n(loop)}s" repeatCount="indefinite" calcMode="discrete" values="${op};1;${op}" keyTimes="0;${kt(t)};0.995"/>`;
-      parts.push(`<rect x="${x}" y="${y}" width="${CELL}" height="${CELL}" rx="2.5" fill="${fill}" fill-opacity="${op}">${eat}</rect>`);
+          : `<animateTransform attributeName="transform" type="scale" dur="${n(loop)}s" repeatCount="indefinite" calcMode="linear" ` +
+            `values="1;1;1.35;0;0;1" keyTimes="0;${kt(Math.max(0, t - 0.003))};${kt(t)};${kt(Math.min(0.99, t + 0.004))};0.995;1"/>`;
+      parts.push(`<g transform="translate(${x + c} ${y + c})"><rect x="${-c}" y="${-c}" width="${CELL}" height="${CELL}" rx="2.5" fill="${p.accent}" fill-opacity="${shade[d.level]}">${pop}</rect></g>`);
     });
+
+    // Progress bar: how much of the year has been eaten, quietest days first.
+    const barY = TOP + 7 * STEP + 12;
+    const barW = W - PAD * 2;
+    parts.push(`<rect x="${PAD}" y="${barY}" width="${barW}" height="4" rx="2" fill="${p.line}"/>`);
+    parts.push(text(PAD, barY + 20, "quietest days", { size: 11, fill: p.muted, font: "mono" }));
+    parts.push(text(W - PAD, barY + 20, "busiest days", { size: 11, fill: p.muted, font: "mono", anchor: "end" }));
+    if (animate && order.length)
+      parts.push(`<rect x="${PAD}" y="${barY}" width="0" height="4" rx="2" fill="${p.accent2}"><animate attributeName="width" dur="${n(loop)}s" repeatCount="indefinite" values="0;${barW};${barW};0" keyTimes="0;${kt(run / loop)};0.995;1"/></rect>`);
 
     if (animate && order.length) {
       const path = `M${pts.map((q) => `${n(q.x)} ${n(q.y)}`).join("L")}`;
@@ -92,14 +104,20 @@ export default defineWidget({
           : ["0;1;1", `0;${kt(run / loop)};1`];
         return `<animateMotion dur="${n(loop)}s" repeatCount="indefinite" calcMode="linear" keyPoints="${pts}" keyTimes="${times}" rotate="auto" path="${path}"/>`;
       };
-      // Tail first so the head is drawn on top.
+      // Tail first so the head is drawn on top. The body shades from the head
+      // colour to the accent, and gets a little smaller toward the tail.
+      parts.push(`<defs><linearGradient id="sn-body"><stop offset="0" stop-color="${p.accent2}"/><stop offset="1" stop-color="${p.accent}"/></linearGradient></defs>`);
       for (let s = BODY - 1; s >= 1; s--) {
         const size = CELL - (s * 4) / BODY;
-        parts.push(`<rect x="${n(-size / 2)}" y="${n(-size / 2)}" width="${n(size)}" height="${n(size)}" rx="3.5" fill="${p.accent2}" fill-opacity="${n(1 - s * 0.1)}">${motion((s * STEP) / SPEED)}</rect>`);
+        const mix = s / (BODY - 1);
+        parts.push(`<rect x="${n(-size / 2)}" y="${n(-size / 2)}" width="${n(size)}" height="${n(size)}" rx="3.5" fill="${mix > 0.5 ? p.accent : p.accent2}" fill-opacity="${n(1 - s * 0.09)}">${motion((s * STEP) / SPEED)}</rect>`);
       }
       parts.push(
-        `<g><rect x="-7" y="-7" width="14" height="14" rx="4.5" fill="${p.accent2}"/>` +
-          `<circle cx="3" cy="-3" r="1.7" fill="${p.bg}"/><circle cx="3" cy="3" r="1.7" fill="${p.bg}"/>${motion(0)}</g>`,
+        `<g><path d="M7 0h5M12 0l2 -2M12 0l2 2" stroke="#f43f5e" stroke-width="1.4" stroke-linecap="round" fill="none" opacity="0">` +
+          `<animate attributeName="opacity" values="0;0;1;0" keyTimes="0;0.6;0.75;1" dur="1.4s" repeatCount="indefinite"/></path>` +
+          `<rect x="-7.5" y="-7.5" width="15" height="15" rx="5" fill="url(#sn-body)"/>` +
+          `<circle cx="3" cy="-3.2" r="1.9" fill="${p.bg}"/><circle cx="3" cy="3.2" r="1.9" fill="${p.bg}"/>` +
+          `<circle cx="3.6" cy="-3.2" r=".8" fill="${p.text}"/><circle cx="3.6" cy="3.2" r=".8" fill="${p.text}"/>${motion(0)}</g>`,
       );
     }
     if (!days.length) parts.push(text(PAD, TOP + 50, "No contribution data yet", { size: 16, fill: p.muted }));
