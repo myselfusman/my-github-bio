@@ -7,7 +7,7 @@ type State = {
   cfg: Config;
   /** Last block switched on, for the "just added" mark. Not saved. */
   justAdded: BlockKey | null;
-  /** The example profile is loaded and still has the example's name or username. */
+  /** The example profile is loaded and still has the example's name. */
   example: boolean;
   set: (patch: Partial<Config>) => void;
   loadExample: () => void;
@@ -22,11 +22,12 @@ export const useProfile = create<State>()(
       cfg: DEFAULT_CONFIG,
       justAdded: null,
       example: false,
-      // Making the name or the username your own ends example mode.
+      // Putting in your own name ends example mode. Typing a username alone does
+      // not: Import needs to know it is replacing the example, and ends it itself.
       set: (patch) =>
         set((s) => ({
           cfg: { ...s.cfg, ...patch },
-          example: s.example && (patch.github ?? s.cfg.github) === EXAMPLE_CONFIG.github && (patch.name ?? s.cfg.name) === EXAMPLE_CONFIG.name,
+          example: s.example && (patch.name ?? s.cfg.name) === EXAMPLE_CONFIG.name,
         })),
       loadExample: () => set({ cfg: EXAMPLE_CONFIG, justAdded: null, example: true }),
       toggle: (key) =>

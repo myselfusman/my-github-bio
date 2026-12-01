@@ -94,7 +94,7 @@ export function Builder() {
         </p>
         {ready && example && (
           <p role="note" className="m-0 rounded-lg border-2 border-rose-300 bg-rose-50 p-3 text-sm text-rose-900">
-            You are looking at an example profile. Put in your own GitHub username and name (or press Import) to make it yours.
+            You are looking at an example profile. Put in your GitHub username and press Import, or type your own name, to make it yours.
           </p>
         )}
         {warnings.length > 0 && !example && (

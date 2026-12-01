@@ -11,7 +11,7 @@ describe("example mode", () => {
     expect(useProfile.getState().example).toBe(false);
   });
 
-  it("stays on for small edits, ends when the name or username changes", () => {
+  it("stays on for small edits and a new username, ends when the name changes", () => {
     const s = useProfile.getState;
     s().loadExample();
     s().set({ role: "Cloud Engineer" });
@@ -19,9 +19,10 @@ describe("example mode", () => {
     s().set({ name: "Ayesha Khan" });
     expect(s().example).toBe(false);
 
+    // Typing a username keeps it on, so Import knows to replace the whole example.
     s().loadExample();
     s().set({ github: "someone-else" });
-    expect(s().example).toBe(false);
+    expect(s().example).toBe(true);
   });
 
   it("never turns on by itself", () => {
