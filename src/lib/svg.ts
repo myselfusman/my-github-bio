@@ -22,27 +22,33 @@ export function esc(value: unknown): string {
 /** Round to 2 decimals so output stays small and stable for snapshots. */
 export const n = (v: number) => Math.round(v * 100) / 100;
 
-/** Rough text width for layout; SVG cannot measure text without a browser. */
-export function textWidth(text: string, fontSize: number, mono = false): number {
+/**
+ * Rough text width for layout; SVG cannot measure text without a browser.
+ * It errs on the wide side so long text gets cut rather than run off the image.
+ * Bold text is wider, so pass the font weight when it is 600 or more.
+ */
+export function textWidth(text: string, fontSize: number, mono = false, weight = 400): number {
   let em = 0;
   for (const ch of text) {
     const cp = ch.codePointAt(0) ?? 0;
     if (cp > 0x2e80) em += 1.05; // CJK and emoji are about one em wide
     else if (mono) em += 0.6;
     else if (/[il.,:;|!'`]/.test(ch)) em += 0.3;
-    else if (/[mwMW@]/.test(ch)) em += 0.85;
-    else if (/[A-Z]/.test(ch)) em += 0.66;
+    else if (/[MW]/.test(ch)) em += 0.96;
+    else if (/[mw@]/.test(ch)) em += 0.85;
+    else if (/[A-Z]/.test(ch)) em += 0.68;
     else em += 0.55;
   }
-  return em * fontSize;
+  const bold = mono ? 1 : weight >= 800 ? 1.1 : weight >= 600 ? 1.05 : 1;
+  return em * fontSize * bold;
 }
 
 /** Truncate to fit a pixel width, adding an ellipsis. */
-export function fit(text: string, maxWidth: number, fontSize: number, mono = false): string {
-  if (textWidth(text, fontSize, mono) <= maxWidth) return text;
+export function fit(text: string, maxWidth: number, fontSize: number, mono = false, weight = 400): string {
+  if (textWidth(text, fontSize, mono, weight) <= maxWidth) return text;
   let out = "";
   for (const ch of text) {
-    if (textWidth(out + ch + "…", fontSize, mono) > maxWidth) break;
+    if (textWidth(out + ch + "…", fontSize, mono, weight) > maxWidth) break;
     out += ch;
   }
   return out.trimEnd() + "…";
@@ -86,13 +92,13 @@ export const MOTION = {
 } as const;
 
 /** Break text into at most `maxLines` lines that fit `maxWidth`; the last one gets an ellipsis if needed. */
-export function wrap(value: string, maxWidth: number, fontSize: number, maxLines = 2, mono = false): string[] {
+export function wrap(value: string, maxWidth: number, fontSize: number, maxLines = 2, mono = false, weight = 400): string[] {
   const words = value.split(/\s+/).filter(Boolean);
   const lines: string[] = [];
   let cur = "";
   for (let i = 0; i < words.length; i++) {
     const next = cur ? `${cur} ${words[i]}` : words[i];
-    if (textWidth(next, fontSize, mono) <= maxWidth || !cur) {
+    if (textWidth(next, fontSize, mono, weight) <= maxWidth || !cur) {
       cur = next;
       continue;
     }
@@ -104,5 +110,6 @@ export function wrap(value: string, maxWidth: number, fontSize: number, maxLines
     }
   }
   if (cur) lines.push(cur);
-  return lines.slice(0, maxLines).map((l, i) => (i === maxLines - 1 ? fit(l, maxWidth, fontSize, mono) : l));
+  // A single word longer than the line is cut too, on any line.
+  return lines.slice(0, maxLines).map((l, i) => (i === maxLines - 1 || textWidth(l, fontSize, mono, weight) > maxWidth ? fit(l, maxWidth, fontSize, mono, weight) : l));
 }

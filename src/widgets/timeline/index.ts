@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { FONT, MOTION, esc, n, svgDoc, text, wrap } from "@/lib/svg";
+import { FONT, MOTION, esc, fit, n, svgDoc, text, textWidth, wrap } from "@/lib/svg";
 import { defineWidget } from "../types";
 import { look, str } from "../shared";
 
@@ -38,18 +38,21 @@ export default defineWidget({
     const parts: string[] = [];
     if (o.look !== "clean") parts.push(`<rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="16" fill="${p.bg}" stroke="${p.line}"/>`);
     if (o.look === "bold") parts.push(`<rect width="12" height="${H}" rx="6" fill="${p.accent}"/>`);
-    parts.push(text(32, 46, o.title, { size: 24, weight: 800, fill: p.text, font }));
+    parts.push(text(32, 46, fit(o.title, W - 64, 24, font === "mono", 800), { size: 24, weight: 800, fill: p.text, font }));
     if (o.items.length) parts.push(`<rect x="${lineX - 1}" y="${TOP + 10}" width="2" height="${n((o.items.length - 1) * ROW + 4)}" fill="${p.line}"/>`);
 
     o.items.forEach((it, i) => {
       const y = TOP + i * ROW;
       const current = /present|now|current/i.test(it.to);
-      const dates = [it.from, it.to].filter(Boolean).join(" – ");
+      const dates = fit([it.from, it.to].filter(Boolean).join(" – "), lineX - 28 - 24, 15, true);
       parts.push(text(lineX - 28, y + 20, dates, { size: 15, weight: 600, fill: current ? p.ok : p.muted, font: "mono", anchor: "end" }));
       parts.push(`<circle cx="${lineX}" cy="${y + 14}" r="${current ? 9 : 7}" fill="${current ? p.ok : p.accent}" stroke="${p.bg}" stroke-width="3"${current && animate ? ' class="pulse"' : ""}/>`);
+      const room = W - lineX - 30 - 40;
+      const role = fit(it.role, it.org ? room * 0.6 : room, 20, font === "mono", 700);
+      const org = it.org ? fit(it.org, room - textWidth(role, 20, font === "mono", 700) - textWidth("  ·  ", 20, font === "mono", 600), 20, font === "mono", 600) : "";
       parts.push(
-        `<text x="${lineX + 30}" y="${y + 21}" font-family="${FONT[font]}" font-size="20" font-weight="700" fill="${p.text}">${esc(it.role)}` +
-          (it.org ? `<tspan fill="${p.accent}" font-weight="600">  ·  ${esc(it.org)}</tspan>` : "") +
+        `<text x="${lineX + 30}" y="${y + 21}" font-family="${FONT[font]}" font-size="20" font-weight="700" fill="${p.text}">${esc(role)}` +
+          (org ? `<tspan fill="${p.accent}" font-weight="600">  ·  ${esc(org)}</tspan>` : "") +
           `</text>`,
       );
       wrap(it.note, W - lineX - 70, 16, 2).forEach((l, j) => parts.push(text(lineX + 30, y + 48 + j * 21, l, { size: 16, fill: p.muted })));

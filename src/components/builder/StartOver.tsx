@@ -7,7 +7,7 @@ export function StartOver() {
   return (
     <button
       type="button"
-      className="btn !h-10 text-sm"
+      className="btn !h-10 !px-3 text-sm whitespace-nowrap"
       onClick={() => {
         if (window.confirm("Start over? Everything you have filled in will be cleared.")) {
           reset();

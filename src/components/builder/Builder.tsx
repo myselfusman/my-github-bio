@@ -61,8 +61,8 @@ export function Builder() {
   const count = compose(cfg).length;
   const warnings = ready ? checks(cfg) : [];
   return (
-    <div className="mx-auto flex max-w-[1360px] flex-wrap items-start gap-7 px-8 pb-12">
-      <section aria-label="Your README, live" className="flex min-w-0 flex-[999_1_640px] flex-col gap-3.5 lg:sticky lg:top-4">
+    <div className="mx-auto flex max-w-[1360px] flex-wrap items-start gap-7 px-4 pb-12 sm:px-8">
+      <section aria-label="Your README, live" className="flex min-w-0 flex-[999_1_640px] flex-col gap-3.5 min-[1132px]:sticky min-[1132px]:top-4">
         {ready ? <Preview /> : <div className="box h-[520px]" aria-busy="true" />}
         <div className="flex flex-wrap items-center gap-3">
           <button type="button" className="btn btn-go flex-[2]" onClick={copy} disabled={!ready || count === 0}>Copy README</button>
@@ -77,7 +77,7 @@ export function Builder() {
           </ul>
         )}
       </section>
-      <aside aria-label="Build your profile" className="flex-[1_1_400px] max-w-[470px]">
+      <aside aria-label="Build your profile" className="min-w-0 flex-[1_1_400px] min-[1132px]:max-w-[470px]">
         {ready ? <Panel /> : <div className="box h-[600px]" aria-busy="true" />}
       </aside>
     </div>

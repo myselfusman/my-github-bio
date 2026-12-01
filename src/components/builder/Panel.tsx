@@ -172,7 +172,7 @@ export function Panel() {
       <Section id="sec-you" title="YOU" note={cfg.github ? "from GitHub" : undefined}>
         <form className="flex items-end gap-2" onSubmit={(e) => { e.preventDefault(); importFrom(cfg.github); }}>
           <div className="flex-1">
-            <Field id="gh" label="GitHub username" value={cfg.github} max={39} mono placeholder="octocat" onChange={(v) => p({ github: v.replace(/[^A-Za-z0-9-]/g, "") })} />
+            <Field id="gh" label="GitHub username" value={cfg.github} max={39} mono placeholder="your-username" onChange={(v) => p({ github: v.replace(/[^A-Za-z0-9-]/g, "") })} />
           </div>
           <button type="submit" className="btn !h-[42px]" disabled={!cfg.github || status.busy}>{status.busy ? "Loading…" : "Import"}</button>
         </form>
@@ -244,8 +244,8 @@ export function Panel() {
               <span aria-hidden="true" className="flex w-5 cursor-grab items-center justify-center text-slate-400">⋮⋮</span>
               <Switch label={NAMES[k][0]} note={NAMES[k][1]} checked={cfg.on[k]} onChange={() => toggle(k)} />
               <span className="flex flex-col justify-center">
-                <button type="button" aria-label={`Move ${NAMES[k][0]} up`} disabled={i === 0} className="px-1 disabled:opacity-30" onClick={() => order.move(i, i - 1)}>▲</button>
-                <button type="button" aria-label={`Move ${NAMES[k][0]} down`} disabled={i === cfg.order.length - 1} className="px-1 disabled:opacity-30" onClick={() => order.move(i, i + 1)}>▼</button>
+                <button type="button" aria-label={`Move ${NAMES[k][0]} up`} disabled={i === 0} className="min-h-7 min-w-8 px-1 disabled:opacity-30" onClick={() => order.move(i, i - 1)}>▲</button>
+                <button type="button" aria-label={`Move ${NAMES[k][0]} down`} disabled={i === cfg.order.length - 1} className="min-h-7 min-w-8 px-1 disabled:opacity-30" onClick={() => order.move(i, i + 1)}>▼</button>
               </span>
             </li>
           ))}
@@ -253,9 +253,11 @@ export function Panel() {
         <Field id="footer" label="Footer text" value={cfg.footer} max={60} onChange={(footer) => p({ footer })} />
       </Section>
 
-      <Section id="sec-activity" title="CONTRIBUTION GRAPH" note={STYLE_INFO[cfg.activity][0]}>
+      <Section id="sec-activity" title="CONTRIBUTION GRAPH" note={cfg.on.activity ? STYLE_INFO[cfg.activity][0] : "off"}>
+        <Switch label="Show a contribution graph" note="Your GitHub year as a snake, a garden or a city" checked={cfg.on.activity} onChange={() => toggle("activity")} />
+        {cfg.on.activity && (<>
         <p className="m-0 text-[13px] text-[var(--muted)]">Pick a style. The cards use a sample year; your profile uses your real one{cfg.github ? "" : " once you add your GitHub username"}.</p>
-        <ActivityPicker value={cfg.activity} onChange={(activity) => p({ activity, on: { ...cfg.on, activity: true } })} theme={cfg.theme} accent={cfg.accent} colors={cfg.activityColors} />
+        <ActivityPicker value={cfg.activity} onChange={(activity) => p({ activity })} theme={cfg.theme} accent={cfg.accent} colors={cfg.activityColors} />
         {cfg.activity === "snake" && (
           <div role="radiogroup" aria-label="Snake square colours" className="grid grid-cols-2 gap-2">
             {([["green", "GitHub green", "Looks like your real graph"], ["theme", "Match theme", "Uses your theme colour"]] as const).map(([v, label, note]) => (
@@ -275,6 +277,7 @@ export function Panel() {
             ))}
           </div>
         )}
+        </>)}
       </Section>
 
       <Section id="sec-numbers" title="NUMBERS" note={`${cfg.numbers.length}`}>
@@ -296,8 +299,8 @@ export function Panel() {
             <li key={r} {...repoOrder.item(i)} className={`chip chip-on !gap-1 !pr-1 cursor-grab ${repoOrder.over === i ? "outline-2 outline-dashed outline-[var(--go)]" : ""}`}>
               <span className="inline-flex size-5 items-center justify-center rounded bg-[var(--ink)] text-[11px] text-[var(--leaf)]">{i + 1}</span>
               <span className="px-1">{r}</span>
-              <button type="button" aria-label={`Move ${r} earlier`} disabled={i === 0} className="px-1 disabled:opacity-30" onClick={() => repoOrder.move(i, i - 1)}>‹</button>
-              <button type="button" aria-label={`Move ${r} later`} disabled={i === cfg.repos.length - 1} className="px-1 disabled:opacity-30" onClick={() => repoOrder.move(i, i + 1)}>›</button>
+              <button type="button" aria-label={`Move ${r} earlier`} disabled={i === 0} className="min-h-7 min-w-7 px-1 disabled:opacity-30" onClick={() => repoOrder.move(i, i - 1)}>‹</button>
+              <button type="button" aria-label={`Move ${r} later`} disabled={i === cfg.repos.length - 1} className="min-h-7 min-w-7 px-1 disabled:opacity-30" onClick={() => repoOrder.move(i, i + 1)}>›</button>
               <button type="button" aria-label={`Remove ${r}`} className="px-1 text-base" onClick={() => p({ repos: cfg.repos.filter((x) => x !== r) })}>×</button>
             </li>
           ))}

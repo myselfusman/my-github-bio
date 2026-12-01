@@ -52,8 +52,8 @@ export function Preview() {
   return (
     <div className="box overflow-hidden">
       <div className="bar" style={{ margin: "-2px -2px 0" }}>
-        <span>{cfg.github || "you"} / README.md</span>
-        <span role="group" aria-label="Preview theme" className="ml-auto flex overflow-hidden rounded-md border border-slate-500">
+        <span className="min-w-0 truncate">{cfg.github || "you"} / README.md</span>
+        <span role="group" aria-label="Preview theme" className="ml-auto flex shrink-0 overflow-hidden rounded-md border border-slate-500">
           {(["dark", "light"] as const).map((m) => (
             <button
               key={m}
