@@ -165,6 +165,8 @@ export function Panel() {
         map: { ...cfg.map, home: COUNTRY_CODES.find((c) => data.location.toLowerCase().includes(countryName(c).toLowerCase())) ?? cfg.map.home },
         prompt: { ...cfg.prompt, user: data.login.toLowerCase().replace(/[^\w.-]/g, "").slice(0, 24) },
       });
+      // Importing a real profile is a choice to use it, even if it is the example's account.
+      useProfile.setState({ example: false });
       setStatus({ text: `Filled from GitHub: name${data.bio ? ", bio" : ""}${data.location ? ", location" : ""}, ${data.links.length} links, ${data.stack.length} stack icons.` });
     } catch {
       setStatus({ text: "Could not reach the server. Check your connection.", error: true });
@@ -257,9 +259,10 @@ export function Panel() {
         <Field id="footer" label="Footer text" value={cfg.footer} max={60} onChange={(footer) => p({ footer })} />
       </Section>
 
-      <Section id="sec-activity" title="CONTRIBUTION GRAPH" note={cfg.on.activity ? STYLE_INFO[cfg.activity][0] : "off"}>
-        <Switch label="Show a contribution graph" note="Your GitHub year as a snake, a garden or a city" checked={cfg.on.activity} onChange={() => toggle("activity")} />
-        {cfg.on.activity && (<>
+      {/* Only while the widget is on: switch it on in the Widgets list above. */}
+      {cfg.on.activity && (
+      <Section id="sec-activity" title="CONTRIBUTION GRAPH" note={STYLE_INFO[cfg.activity][0]}>
+        <>
         <p className="m-0 text-[13px] text-[var(--muted)]">Pick a style. The cards use a sample year; your profile uses your real one{cfg.github ? "" : " once you add your GitHub username"}.</p>
         <ActivityPicker value={cfg.activity} onChange={(activity) => p({ activity })} theme={cfg.theme} accent={cfg.accent} colors={cfg.activityColors} />
         {cfg.activity === "snake" && (
@@ -281,8 +284,9 @@ export function Panel() {
             ))}
           </div>
         )}
-        </>)}
+        </>
       </Section>
+      )}
 
       <Section id="sec-numbers" title="NUMBERS" note={`${cfg.numbers.length}`}>
         {cfg.numbers.map((nItem, i) => (

@@ -1,17 +1,16 @@
 "use client";
-import { EXAMPLE_CONFIG } from "@/lib/config";
 import { useProfile } from "@/store/profile";
 
 /** Fills the builder with the maker's own profile so new visitors see what goes where. */
 export function TryExample() {
-  const set = useProfile((s) => s.set);
+  const loadExample = useProfile((s) => s.loadExample);
   return (
     <button
       type="button"
       className="btn !h-10 !px-3 text-sm whitespace-nowrap"
       onClick={() => {
         if (window.confirm("Fill the builder with an example profile? What you have now will be replaced.")) {
-          set(EXAMPLE_CONFIG);
+          loadExample();
           window.scrollTo({ top: 0, behavior: "smooth" });
         }
       }}
