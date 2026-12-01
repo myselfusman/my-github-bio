@@ -119,9 +119,9 @@ export function migrate(raw: unknown): Config {
   };
 }
 
-/** A filled-in, clearly fictional profile that shows what every field is for. */
+/** A filled-in sample profile that shows what every field is for; live widgets use the maker's GitHub account. */
 export const EXAMPLE_CONFIG: Config = migrate({
-  github: "octocat",
+  github: "myselfusman",
   name: "Sara Malik",
   role: "Full-stack Developer",
   skills: "TypeScript, React, Node.js, PostgreSQL & Docker",
@@ -146,9 +146,9 @@ export const EXAMPLE_CONFIG: Config = migrate({
   links: [
     { icon: "linkedin", label: "LinkedIn", url: "sara-malik-example" },
     { icon: "gmail", label: "Email", url: "sara@example.com" },
-    { icon: "github", label: "GitHub", url: "octocat" },
+    { icon: "github", label: "GitHub", url: "myselfusman" },
   ],
-  repos: ["Hello-World", "Spoon-Knife"],
+  repos: ["my-github-bio", "DevOps-Terminal-Portfolio"],
   map: { title: "Clients in 6 countries", home: "PK", countries: ["US", "GB", "DE", "AE", "SA", "CA"], labels: true },
   certs: {
     title: "Certifications",
