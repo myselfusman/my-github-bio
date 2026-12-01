@@ -58,3 +58,30 @@ describe("every field, at its edges", () => {
     expect(svg).not.toContain("<script>");
   });
 });
+
+describe("logic between fields", () => {
+  const on = { ...allOn, repos: false, stats: false, activity: false };
+  const keys = (c: Config) => compose(c).map((b) => b.key);
+
+  it("puts the stack title right above the stack, wherever it was in the order", () => {
+    const c = migrate({ on, stack: [{ icon: "git", label: "Git" }], order: ["about", "header", "footer", "stack"] });
+    const k = keys(c);
+    expect(k.indexOf("about")).toBe(k.indexOf("stack") - 1);
+  });
+
+  it("drops the stack title when the stack is off or empty", () => {
+    expect(keys(migrate({ on: { ...on, stack: false } }))).not.toContain("about");
+    expect(keys(migrate({ on, stack: [], learning: [] }))).not.toContain("about");
+  });
+
+  it("skips blank certificates, jobs, numbers and an empty footer", () => {
+    const c = migrate({
+      on,
+      footer: "  ",
+      numbers: [{ value: "", label: "" }],
+      certs: { title: "C", items: [{ name: "", issuer: "x", year: "" }] },
+      timeline: { title: "T", items: [{ role: "", org: "", from: "2020", to: "", note: "" }] },
+    });
+    for (const k of ["footer", "numbers", "certs", "timeline"]) expect(keys(c)).not.toContain(k);
+  });
+});

@@ -66,7 +66,10 @@ export function compose(c: Config): Block[] {
         return href ? [{ widget: "button", options: { label: l.label, icon: l.icon }, href, height: 54 }] : [];
       }),
     }),
-    numbers: () => ({ items: c.numbers.length ? [{ widget: "numbers", options: { look, items: c.numbers } }] : [] }),
+    numbers: () => {
+      const items = c.numbers.filter((x) => x.value.trim() || x.label.trim());
+      return { items: items.length ? [{ widget: "numbers", options: { look, items } }] : [] };
+    },
     about: () => ({ items: [{ widget: "section", options: { look, ...prompt, path: "stack", title: "Tech stack" } }] }),
     stack: () => ({ items: groups.length ? [{ widget: "stack", options: { look, ...prompt, groups } }] : [] }),
     stats: () => ({ items: gh ? [{ widget: "stats", options: { look, login: gh } }] : [] }),
@@ -75,14 +78,26 @@ export function compose(c: Config): Block[] {
       grid: true,
       items: gh ? c.repos.map((r) => ({ widget: "repo", options: { look, login: gh, repo: r }, href: `https://github.com/${gh}/${r}`, width: "49%" })) : [],
     }),
-    certs: () => ({ items: c.certs.items.length ? [{ widget: "certs", options: { look, title: c.certs.title, items: c.certs.items.map((i) => ({ ...i, icon: i.icon || undefined })) } }] : [] }),
-    timeline: () => ({ items: c.timeline.items.length ? [{ widget: "timeline", options: { look, ...c.timeline } }] : [] }),
+    certs: () => {
+      const items = c.certs.items.filter((i) => i.name.trim()).map((i) => ({ ...i, icon: i.icon || undefined }));
+      return { items: items.length ? [{ widget: "certs", options: { look, title: c.certs.title, items } }] : [] };
+    },
+    timeline: () => {
+      const items = c.timeline.items.filter((i) => i.role.trim() || i.org.trim());
+      return { items: items.length ? [{ widget: "timeline", options: { look, title: c.timeline.title, items } }] : [] };
+    },
     map: () => ({ items: c.map.countries.length ? [{ widget: "worldmap", options: { look, ...c.map } }] : [] }),
-    footer: () => ({ items: [{ widget: "footer", options: { look, ...prompt, message: c.footer } }] }),
+    footer: () => ({ items: c.footer.trim() ? [{ widget: "footer", options: { look, ...prompt, message: c.footer } }] : [] }),
   };
-  return c.order.flatMap((key) => {
+  const block = (key: BlockKey): Block[] => {
     if (!c.on[key]) return [];
     const { items, inline, grid } = build[key]();
     return items.length ? [{ key, items, inline, grid }] : [];
+  };
+  // The section title belongs to the stack: it sits right above it, and only when the stack is shown.
+  return c.order.flatMap((key) => {
+    if (key === "about") return [];
+    const out = block(key);
+    return key === "stack" && out.length ? [...block("about"), ...out] : out;
   });
 }

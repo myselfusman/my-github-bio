@@ -17,7 +17,7 @@ const NAMES: Record<BlockKey, [string, string]> = {
   header: ["Header", "Name, role, status line"],
   buttons: ["Contact buttons", "From your links"],
   numbers: ["Numbers row", "Years, projects, countries"],
-  about: ["Section header", "A title above your stack"],
+  about: ["Stack title", "A “Tech stack” bar above the icons"],
   stack: ["Tech stack", "Brand icon tiles"],
   stats: ["GitHub stats", "Last 30 days, streaks. Live"],
   activity: ["Contribution graph", "Snake, garden or infra city. Live"],
@@ -135,10 +135,14 @@ export function Panel() {
   const set = useProfile((s) => s.set);
   const toggle = useProfile((s) => s.toggle);
   const p = (patch: Partial<Config>) => set(patch);
-  const onCount = cfg.order.filter((k) => cfg.on[k]).length;
+  const onCount = cfg.order.filter((k) => k !== "about" && cfg.on[k]).length;
   const theme = THEMES.find((t) => t.id === cfg.theme) ?? THEMES[0];
   const [status, setStatus] = useState<{ busy?: boolean; text?: string; error?: boolean }>({});
-  const order = useDragList(cfg.order, (next) => p({ order: next }));
+  const [repoMsg, setRepoMsg] = useState("");
+  const [countryMsg, setCountryMsg] = useState("");
+  // The stack title has no row of its own: it always sits above the stack.
+  const rows = cfg.order.filter((k) => k !== "about");
+  const order = useDragList(rows, (next) => p({ order: [...next, "about"] }));
   const repoOrder = useDragList(cfg.repos, (repos) => p({ repos }));
 
   // Fill the builder from a public GitHub profile. Fields GitHub has no value for keep what the user typed.
@@ -239,13 +243,13 @@ export function Panel() {
       <Section id="sec-widgets" title="WIDGETS" note={`${onCount} on`}>
         <p className="m-0 text-[13px] text-[var(--muted)]">Drag to change the order on your profile, or use the arrows.</p>
         <ol className="m-0 flex list-none flex-col gap-2 p-0">
-          {cfg.order.map((k, i) => (
+          {rows.map((k, i) => (
             <li key={k} {...order.item(i)} className={`flex items-stretch gap-1.5 ${order.over === i ? "rounded-xl outline-2 outline-dashed outline-[var(--go)]" : ""}`}>
               <span aria-hidden="true" className="flex w-5 cursor-grab items-center justify-center text-slate-400">⋮⋮</span>
               <Switch label={NAMES[k][0]} note={NAMES[k][1]} checked={cfg.on[k]} onChange={() => toggle(k)} />
               <span className="flex flex-col justify-center">
                 <button type="button" aria-label={`Move ${NAMES[k][0]} up`} disabled={i === 0} className="min-h-7 min-w-8 px-1 disabled:opacity-30" onClick={() => order.move(i, i - 1)}>▲</button>
-                <button type="button" aria-label={`Move ${NAMES[k][0]} down`} disabled={i === cfg.order.length - 1} className="min-h-7 min-w-8 px-1 disabled:opacity-30" onClick={() => order.move(i, i + 1)}>▼</button>
+                <button type="button" aria-label={`Move ${NAMES[k][0]} down`} disabled={i === rows.length - 1} className="min-h-7 min-w-8 px-1 disabled:opacity-30" onClick={() => order.move(i, i + 1)}>▼</button>
               </span>
             </li>
           ))}
@@ -308,14 +312,20 @@ export function Panel() {
         <form className="flex gap-2" onSubmit={(e) => {
           e.preventDefault();
           const input = e.currentTarget.elements.namedItem("repo") as HTMLInputElement;
-          const v = input.value.trim().replace(/^.*\//, "");
-          if (/^[\w.-]{1,100}$/.test(v) && !cfg.repos.includes(v) && cfg.repos.length < 6) p({ repos: [...cfg.repos, v] });
+          const v = input.value.trim().replace(/\/+$/, "").replace(/^.*\//, "").replace(/\.git$/, "");
+          if (!v) return;
+          if (!/^[\w.-]{1,100}$/.test(v)) return setRepoMsg("That is not a repository name. Use letters, numbers, - _ or .");
+          if (cfg.repos.some((r) => r.toLowerCase() === v.toLowerCase())) return setRepoMsg(`${v} is already on the list.`);
+          if (cfg.repos.length >= 6) return setRepoMsg("Six cards is the most. Remove one to add another.");
+          p({ repos: [...cfg.repos, v] });
+          setRepoMsg("");
           input.value = "";
         }}>
           <label htmlFor="repo" className="sr-only">Add a repository</label>
-          <input id="repo" name="repo" className="in font-mono" placeholder="repository-name" autoComplete="off" />
+          <input id="repo" name="repo" className="in font-mono" placeholder="repository-name" autoComplete="off" onChange={() => setRepoMsg("")} />
           <button className="btn !h-[42px]" type="submit">Add</button>
         </form>
+        {repoMsg && <p role="alert" className="m-0 text-[13px] text-red-700">{repoMsg}</p>}
       </Section>
 
       <Section id="sec-map" title="WORLD MAP" note={`${cfg.map.countries.length} countries`}>
@@ -342,15 +352,21 @@ export function Panel() {
           e.preventDefault();
           const input = e.currentTarget.elements.namedItem("country") as HTMLInputElement;
           const q = input.value.trim().toLowerCase();
+          if (!q) return;
           const hit = COUNTRY_CODES.find((c) => countryName(c).toLowerCase() === q) ?? COUNTRY_CODES.find((c) => countryName(c).toLowerCase().startsWith(q) || c.toLowerCase() === q);
-          if (hit && !cfg.map.countries.includes(hit) && cfg.map.countries.length < 250) p({ map: { ...cfg.map, countries: [...cfg.map.countries, hit] } });
+          if (!hit) return setCountryMsg(`No country called “${input.value.trim()}”. Pick one from the list as you type.`);
+          if (hit === cfg.map.home) return setCountryMsg(`${countryName(hit)} is already on the map as your home.`);
+          if (cfg.map.countries.includes(hit)) return setCountryMsg(`${countryName(hit)} is already on the map.`);
+          p({ map: { ...cfg.map, countries: [...cfg.map.countries, hit] } });
+          setCountryMsg("");
           input.value = "";
         }}>
           <label htmlFor="country" className="sr-only">Add a country</label>
-          <input id="country" name="country" list="country-list" className="in" placeholder="Add a country: Canada, UAE…" autoComplete="off" />
-          <datalist id="country-list">{COUNTRY_CODES.map((c) => <option key={c} value={countryName(c)} />)}</datalist>
+          <input id="country" name="country" list="country-list" className="in" placeholder="Add a country: Canada, UAE…" autoComplete="off" onChange={() => setCountryMsg("")} />
+          <datalist id="country-list">{COUNTRY_CODES.filter((c) => c !== cfg.map.home && !cfg.map.countries.includes(c)).map((c) => <option key={c} value={countryName(c)} />)}</datalist>
           <button className="btn !h-[42px]" type="submit">Add</button>
         </form>
+        {countryMsg && <p role="alert" className="m-0 text-[13px] text-red-700">{countryMsg}</p>}
       </Section>
 
       <Section id="sec-certs" title="CERTIFICATIONS" note={`${cfg.certs.items.length}`}>
@@ -393,20 +409,28 @@ export function Panel() {
         {cfg.timeline.items.length < 10 && <button type="button" className="chip self-start" onClick={() => p({ timeline: { ...cfg.timeline, items: [...cfg.timeline.items, { role: "", org: "", from: "", to: "", note: "" }] } })}>+ Add a job</button>}
       </Section>
 
-      <Section id="sec-stack" title="TECH STACK" note={`${cfg.stack.length} picked`}>
-        <StackPicker items={cfg.stack} onChange={(stack) => p({ stack })} />
+      <Section id="sec-stack" title="TECH STACK" note={cfg.on.stack ? `${cfg.stack.length + cfg.learning.length} picked` : "off"}>
+        <Switch label="Show the Tech stack section" checked={cfg.on.stack} onChange={() => toggle("stack")} />
+        {cfg.on.stack && (<>
+          <Switch label="Title bar above the icons" note="A “Tech stack” heading in your look" checked={cfg.on.about} onChange={() => toggle("about")} />
+          <h3 className="m-0 text-sm font-bold">Using now</h3>
+          <StackPicker id="icon-q" items={cfg.stack} taken={cfg.learning.map((i) => i.icon)} onChange={(stack) => p({ stack })} />
+          <h3 className="m-0 mt-2 text-sm font-bold">Learning next <span className="font-normal text-[var(--muted)]">(optional, shown dimmer)</span></h3>
+          <StackPicker id="learn-q" items={cfg.learning} max={14} taken={cfg.stack.map((i) => i.icon)} placeholder="kubernetes, terraform, rust…" onChange={(learning) => p({ learning })} />
+        </>)}
       </Section>
 
       <Section id="sec-links" title="LINKS" note={`${cfg.links.filter((l) => linkUrl(l.icon, l.url)).length}`}>
         <p className="m-0 text-[13px] text-[var(--muted)]">A username or @handle is enough for LinkedIn, GitHub, X, Instagram and YouTube. A phone number works for WhatsApp.</p>
         {cfg.links.map((l, i) => {
           const ok = linkUrl(l.icon, l.url);
+          const problem = !l.url ? "" : !ok ? "Not a valid link" : !l.label.trim() ? "Add a button label, or the button is skipped" : "";
           return (
             <div key={i} className="grid grid-cols-[110px_1fr_auto] items-center gap-2">
               <input aria-label="Button label" className="in !h-[38px] text-sm" maxLength={24} value={l.label} onChange={(e) => p({ links: cfg.links.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)) })} />
               <div className="relative">
                 <input aria-label={`${l.label}: username or link`} title={ok ?? undefined} className="in !h-[38px] pr-7 text-sm" maxLength={200} placeholder="username or link" value={l.url} onChange={(e) => p({ links: cfg.links.map((x, j) => (j === i ? { ...x, url: e.target.value } : x)) })} />
-                {l.url && <span aria-label={ok ? "Valid link" : "Not a valid link"} className={`absolute top-2 right-2 text-sm font-bold ${ok ? "text-[var(--go)]" : "text-red-600"}`}>{ok ? "✓" : "!"}</span>}
+                {l.url && <span aria-label={problem || "Valid link"} title={problem || undefined} className={`absolute top-2 right-2 text-sm font-bold ${problem ? "text-red-600" : "text-[var(--go)]"}`}>{problem ? "!" : "✓"}</span>}
               </div>
               <button type="button" aria-label={`Remove ${l.label}`} className="px-2 text-lg" onClick={() => p({ links: cfg.links.filter((_, j) => j !== i) })}>×</button>
             </div>
@@ -414,7 +438,7 @@ export function Panel() {
         })}
         {cfg.links.length < 8 && (
           <div className="flex flex-wrap gap-2">
-            {[["github", "GitHub"], ["x", "X"], ["googlechrome", "Portfolio"], ["whatsapp", "WhatsApp"], ["instagram", "Instagram"], ["youtube", "YouTube"], ["devdotto", "Dev.to"]]
+            {[["linkedin", "LinkedIn"], ["gmail", "Email"], ["github", "GitHub"], ["x", "X"], ["googlechrome", "Portfolio"], ["whatsapp", "WhatsApp"], ["instagram", "Instagram"], ["youtube", "YouTube"], ["devdotto", "Dev.to"]]
               .filter(([icon]) => !cfg.links.some((l) => l.icon === icon))
               .map(([icon, label]) => (
                 <button key={icon} type="button" className="chip" onClick={() => p({ links: [...cfg.links, { icon, label, url: "" }] })}>+ {label}</button>
