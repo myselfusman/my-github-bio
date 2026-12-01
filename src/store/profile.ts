@@ -15,6 +15,7 @@ type State = {
   reset: () => void;
 };
 
+/** The builder's state, saved in localStorage so a reload keeps the work. */
 export const useProfile = create<State>()(
   persist(
     (set) => ({

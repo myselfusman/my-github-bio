@@ -3,7 +3,7 @@ import { useMemo, useState, type ReactNode } from "react";
 import { sampleDays } from "@/lib/contrib";
 import { renderWidget } from "@/widgets/render";
 import { linkUrl } from "@/lib/compose";
-import { ACTIVITY_STYLES, type ActivityStyle, type BlockKey, type Config } from "@/lib/config";
+import { ACTIVITY_STYLES, DEFAULT_CONFIG, EXAMPLE_CONFIG, type ActivityStyle, type BlockKey, type Config } from "@/lib/config";
 import type { Imported } from "@/lib/github";
 import { THEMES } from "@/themes";
 import { LOOKS } from "@/widgets/shared";
@@ -17,7 +17,6 @@ const NAMES: Record<BlockKey, [string, string]> = {
   header: ["Header", "Name, role, status line"],
   buttons: ["Contact buttons", "From your links"],
   numbers: ["Numbers row", "Years, projects, countries"],
-  about: ["Stack title", "A “Tech stack” bar above the icons"],
   stack: ["Tech stack", "Brand icon tiles"],
   stats: ["GitHub stats", "Last 30 days, streaks. Live"],
   activity: ["Contribution graph", "Snake, garden or infra city. Live"],
@@ -30,14 +29,16 @@ const NAMES: Record<BlockKey, [string, string]> = {
 
 /** Which panel section edits each widget (used by clicks in the preview). */
 export const SECTION_FOR: Record<BlockKey, string> = {
-  header: "sec-you", buttons: "sec-links", numbers: "sec-numbers", about: "sec-stack",
+  header: "sec-you", buttons: "sec-links", numbers: "sec-numbers",
   stack: "sec-stack", stats: "sec-widgets", activity: "sec-activity", repos: "sec-repos", map: "sec-map", certs: "sec-certs", timeline: "sec-timeline", footer: "sec-widgets",
 };
 
 const list = (v: string) => v.split(",").map((s) => s.trim()).filter(Boolean);
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-function Section({ id, title, note, children }: { id: string; title: string; note?: string; children: ReactNode }) {
+/** A panel card. `show={false}` hides it, e.g. the settings of a widget that is switched off. */
+function Section({ id, title, note, show = true, children }: { id: string; title: string; note?: string; show?: boolean; children: ReactNode }) {
+  if (!show) return null;
   return (
     <section id={id} className="box scroll-mt-4" tabIndex={-1}>
       <h2 className="bar" style={{ marginTop: -2 }}>
@@ -58,8 +59,16 @@ function Field({ id, label, value, onChange, max, mono, placeholder }: { id: str
   );
 }
 
+/**
+ * True when a field still holds sample text from the starting profile or the
+ * example, not something the user typed. Import clears these so the
+ * placeholder asks for the real value instead of showing a wrong one.
+ */
+const isSample = <K extends keyof Config>(key: K, value: Config[K]) =>
+  JSON.stringify(value) === JSON.stringify(DEFAULT_CONFIG[key]) || JSON.stringify(value) === JSON.stringify(EXAMPLE_CONFIG[key]);
+
 /** Comma-separated list input that keeps exactly what was typed (commas, spaces) while editing. */
-function ListField({ id, label, items, onChange, max, maxItems, maxEach }: { id: string; label: string; items: string[]; onChange: (v: string[]) => void; max: number; maxItems: number; maxEach: number }) {
+function ListField({ id, label, items, onChange, max, maxItems, maxEach, placeholder }: { id: string; label: string; items: string[]; onChange: (v: string[]) => void; max: number; maxItems: number; maxEach: number; placeholder?: string }) {
   const [draft, setDraft] = useState(items.join(", "));
   const parse = (v: string) => list(v).slice(0, maxItems).map((s) => s.slice(0, maxEach));
   // Follow outside changes (e.g. Import) without fighting the user's typing.
@@ -71,7 +80,7 @@ function ListField({ id, label, items, onChange, max, maxItems, maxEach }: { id:
   return (
     <div>
       <label className="lbl" htmlFor={id}>{label}</label>
-      <input id={id} className="in" value={draft} maxLength={max} onChange={(e) => { setDraft(e.target.value); setSeen(parse(e.target.value)); onChange(parse(e.target.value)); }} />
+      <input id={id} className="in" value={draft} maxLength={max} placeholder={placeholder} onChange={(e) => { setDraft(e.target.value); setSeen(parse(e.target.value)); onChange(parse(e.target.value)); }} />
     </div>
   );
 }
@@ -130,40 +139,53 @@ function ActivityPicker({ value, onChange, theme, accent, colors }: { value: Act
   );
 }
 
+/** The settings panel: one card per part of the profile. Widget cards show only while that widget is on. */
 export function Panel() {
   const cfg = useProfile((s) => s.cfg);
   const set = useProfile((s) => s.set);
   const toggle = useProfile((s) => s.toggle);
   const p = (patch: Partial<Config>) => set(patch);
-  const onCount = cfg.order.filter((k) => k !== "about" && cfg.on[k]).length;
+  const onCount = cfg.order.filter((k) => cfg.on[k]).length;
   const theme = THEMES.find((t) => t.id === cfg.theme) ?? THEMES[0];
   const [status, setStatus] = useState<{ busy?: boolean; text?: string; error?: boolean }>({});
   const [repoMsg, setRepoMsg] = useState("");
   const [countryMsg, setCountryMsg] = useState("");
-  // The stack title has no row of its own: it always sits above the stack.
-  const rows = cfg.order.filter((k) => k !== "about");
-  const order = useDragList(rows, (next) => p({ order: [...next, "about"] }));
+  const rows = cfg.order;
+  const order = useDragList(rows, (next) => p({ order: next }));
   const repoOrder = useDragList(cfg.repos, (repos) => p({ repos }));
 
-  // Fill the builder from a public GitHub profile. Fields GitHub has no value for keep what the user typed.
+  /**
+   * Fill the builder from a public GitHub profile. Over the example, start from
+   * a blank profile so none of the example's data stays behind. Fields GitHub
+   * has no value for keep what the user typed, but sample text is cleared so
+   * the field shows its placeholder (a wrong "Software Engineer" is worse than
+   * an empty "Your role").
+   */
   const importFrom = async (login: string) => {
     setStatus({ busy: true });
     try {
       const res = await fetch(`/api/gh/${encodeURIComponent(login)}`);
       const data = (await res.json()) as Imported & { error?: string };
       if (!res.ok) return setStatus({ text: data.error ?? "Import failed.", error: true });
-      const byIcon = new Map(cfg.links.map((l) => [l.icon, l]));
+      const base: Config = useProfile.getState().example ? DEFAULT_CONFIG : cfg;
+      const keep = <K extends "role" | "skills" | "status" | "facts" | "chips">(key: K, empty: Config[K]) => (isSample(key, base[key]) ? empty : base[key]);
+      const facts = keep("facts", []);
+      const byIcon = new Map(base.links.map((l) => [l.icon, l]));
       for (const l of data.links) byIcon.set(l.icon, { ...l, label: byIcon.get(l.icon)?.label || l.label });
-      p({
+      set({
+        ...base,
         github: data.login,
         name: data.name,
-        skills: data.bio || cfg.skills,
-        facts: data.location ? [data.location, ...cfg.facts.filter((f) => f !== data.location)].slice(0, 3) : cfg.facts,
+        role: keep("role", ""),
+        skills: data.bio || keep("skills", ""),
+        status: keep("status", ""),
+        facts: data.location ? [data.location, ...facts.filter((f) => f !== data.location)].slice(0, 3) : facts,
+        chips: keep("chips", []),
         links: [...byIcon.values()].slice(0, 8),
-        stack: data.stack.length ? data.stack : cfg.stack,
-        repos: data.repos.length ? data.repos : cfg.repos,
-        map: { ...cfg.map, home: COUNTRY_CODES.find((c) => data.location.toLowerCase().includes(countryName(c).toLowerCase())) ?? cfg.map.home },
-        prompt: { ...cfg.prompt, user: data.login.toLowerCase().replace(/[^\w.-]/g, "").slice(0, 24) },
+        stack: data.stack.length ? data.stack : base.stack,
+        repos: data.repos.length ? data.repos : base.repos,
+        map: { ...base.map, home: COUNTRY_CODES.find((c) => data.location.toLowerCase().includes(countryName(c).toLowerCase())) ?? base.map.home },
+        prompt: { ...base.prompt, user: data.login.toLowerCase().replace(/[^\w.-]/g, "").slice(0, 24) },
       });
       // Importing a real profile is a choice to use it, even if it is the example's account.
       useProfile.setState({ example: false });
@@ -184,13 +206,13 @@ export function Panel() {
         </form>
         {status.text && <p role="status" className={`m-0 text-[13px] ${status.error ? "text-red-700" : "text-[var(--go)]"}`}>{status.text}</p>}
         <div className="grid grid-cols-2 gap-2.5">
-          <Field id="name" label="Name" value={cfg.name} max={40} onChange={(name) => p({ name })} />
-          <Field id="role" label="Role" value={cfg.role} max={40} onChange={(role) => p({ role })} />
+          <Field id="name" label="Name" value={cfg.name} max={40} placeholder="Add your name" onChange={(name) => p({ name })} />
+          <Field id="role" label="Role" value={cfg.role} max={40} placeholder="Add your profession" onChange={(role) => p({ role })} />
         </div>
-        <Field id="skills" label="Skills line" value={cfg.skills} max={90} onChange={(skills) => p({ skills })} />
-        <Field id="status" label="Status line" value={cfg.status} max={40} onChange={(status) => p({ status })} />
-        <ListField id="facts" label="Facts (comma separated)" items={cfg.facts} max={110} maxItems={3} maxEach={36} onChange={(facts) => p({ facts })} />
-        <ListField id="chips" label="Chips under your name (comma separated)" items={cfg.chips} max={200} maxItems={10} maxEach={18} onChange={(chips) => p({ chips })} />
+        <Field id="skills" label="Skills line" value={cfg.skills} max={90} placeholder="Add what you work with, e.g. React, Node.js, AWS" onChange={(skills) => p({ skills })} />
+        <Field id="status" label="Status line" value={cfg.status} max={40} placeholder="Add your status, e.g. open to remote roles" onChange={(status) => p({ status })} />
+        <ListField id="facts" label="Facts (comma separated)" items={cfg.facts} max={110} maxItems={3} maxEach={36} placeholder="Add your city, years of experience" onChange={(facts) => p({ facts })} />
+        <ListField id="chips" label="Chips under your name (comma separated)" items={cfg.chips} max={200} maxItems={10} maxEach={18} placeholder="Add a few tools, e.g. docker, nginx" onChange={(chips) => p({ chips })} />
       </Section>
 
       <Section id="sec-look" title="LOOK" note={cap(cfg.look)}>
@@ -243,7 +265,7 @@ export function Panel() {
       </Section>
 
       <Section id="sec-widgets" title="WIDGETS" note={`${onCount} on`}>
-        <p className="m-0 text-[13px] text-[var(--muted)]">Drag to change the order on your profile, or use the arrows.</p>
+        <p className="m-0 text-[13px] text-[var(--muted)]">Switch a widget on and its settings appear below. Drag to change the order on your profile, or use the arrows.</p>
         <ol className="m-0 flex list-none flex-col gap-2 p-0">
           {rows.map((k, i) => (
             <li key={k} {...order.item(i)} className={`flex items-stretch gap-1.5 ${order.over === i ? "rounded-xl outline-2 outline-dashed outline-[var(--go)]" : ""}`}>
@@ -259,9 +281,7 @@ export function Panel() {
         <Field id="footer" label="Footer text" value={cfg.footer} max={60} onChange={(footer) => p({ footer })} />
       </Section>
 
-      {/* Only while the widget is on: switch it on in the Widgets list above. */}
-      {cfg.on.activity && (
-      <Section id="sec-activity" title="CONTRIBUTION GRAPH" note={STYLE_INFO[cfg.activity][0]}>
+      <Section id="sec-activity" show={cfg.on.activity} title="CONTRIBUTION GRAPH" note={STYLE_INFO[cfg.activity][0]}>
         <>
         <p className="m-0 text-[13px] text-[var(--muted)]">Pick a style. The cards use a sample year; your profile uses your real one{cfg.github ? "" : " once you add your GitHub username"}.</p>
         <ActivityPicker value={cfg.activity} onChange={(activity) => p({ activity })} theme={cfg.theme} accent={cfg.accent} colors={cfg.activityColors} />
@@ -286,9 +306,8 @@ export function Panel() {
         )}
         </>
       </Section>
-      )}
 
-      <Section id="sec-numbers" title="NUMBERS" note={`${cfg.numbers.length}`}>
+      <Section id="sec-numbers" show={cfg.on.numbers} title="NUMBERS" note={`${cfg.numbers.length}`}>
         {cfg.numbers.map((nItem, i) => (
           <div key={i} className="grid grid-cols-[90px_1fr_auto] items-center gap-2">
             <input aria-label="Number" className="in !h-[38px] text-sm font-semibold" maxLength={8} value={nItem.value} onChange={(e) => p({ numbers: cfg.numbers.map((x, j) => (j === i ? { ...x, value: e.target.value } : x)) })} />
@@ -299,7 +318,7 @@ export function Panel() {
         {cfg.numbers.length < 6 && <button type="button" className="chip self-start" onClick={() => p({ numbers: [...cfg.numbers, { value: "1", label: "New number" }] })}>+ Add a number</button>}
       </Section>
 
-      <Section id="sec-repos" title="PROJECTS" note={`${cfg.repos.length}`}>
+      <Section id="sec-repos" show={cfg.on.repos} title="PROJECTS" note={`${cfg.repos.length}`}>
         <p className="m-0 text-[13px] text-[var(--muted)]">Repository names from github.com/{cfg.github || "your-username"}. Import picks your most-starred ones.</p>
         {cfg.repos.length > 1 && <p className="m-0 text-[13px] text-[var(--muted)]">Drag to change the order of the cards, or use ‹ ›.</p>}
         <ol className="m-0 flex list-none flex-wrap gap-2 p-0" aria-label="Project cards, in order">
@@ -332,7 +351,7 @@ export function Panel() {
         {repoMsg && <p role="alert" className="m-0 text-[13px] text-red-700">{repoMsg}</p>}
       </Section>
 
-      <Section id="sec-map" title="WORLD MAP" note={`${cfg.map.countries.length} countries`}>
+      <Section id="sec-map" show={cfg.on.map} title="WORLD MAP" note={`${cfg.map.countries.length} countries`}>
         <Field id="map-title" label="Title" value={cfg.map.title} max={48} onChange={(title) => p({ map: { ...cfg.map, title } })} />
         <div>
           <label className="lbl" htmlFor="map-home">You live in</label>
@@ -373,7 +392,7 @@ export function Panel() {
         {countryMsg && <p role="alert" className="m-0 text-[13px] text-red-700">{countryMsg}</p>}
       </Section>
 
-      <Section id="sec-certs" title="CERTIFICATIONS" note={`${cfg.certs.items.length}`}>
+      <Section id="sec-certs" show={cfg.on.certs} title="CERTIFICATIONS" note={`${cfg.certs.items.length}`}>
         <Field id="certs-title" label="Title" value={cfg.certs.title} max={48} onChange={(title) => p({ certs: { ...cfg.certs, title } })} />
         {cfg.certs.items.map((it, i) => {
           const edit = (patch: Partial<typeof it>) => p({ certs: { ...cfg.certs, items: cfg.certs.items.map((x, j) => (j === i ? { ...x, ...patch } : x)) } });
@@ -394,7 +413,7 @@ export function Panel() {
         {cfg.certs.items.length < 15 && <button type="button" className="chip self-start" onClick={() => p({ certs: { ...cfg.certs, items: [...cfg.certs.items, { name: "", issuer: "", year: "", icon: "" }] } })}>+ Add a certificate</button>}
       </Section>
 
-      <Section id="sec-timeline" title="EXPERIENCE" note={`${cfg.timeline.items.length}`}>
+      <Section id="sec-timeline" show={cfg.on.timeline} title="EXPERIENCE" note={`${cfg.timeline.items.length}`}>
         <Field id="tl-title" label="Title" value={cfg.timeline.title} max={48} onChange={(title) => p({ timeline: { ...cfg.timeline, title } })} />
         {cfg.timeline.items.map((it, i) => {
           const edit = (patch: Partial<typeof it>) => p({ timeline: { ...cfg.timeline, items: cfg.timeline.items.map((x, j) => (j === i ? { ...x, ...patch } : x)) } });
@@ -413,18 +432,16 @@ export function Panel() {
         {cfg.timeline.items.length < 10 && <button type="button" className="chip self-start" onClick={() => p({ timeline: { ...cfg.timeline, items: [...cfg.timeline.items, { role: "", org: "", from: "", to: "", note: "" }] } })}>+ Add a job</button>}
       </Section>
 
-      <Section id="sec-stack" title="TECH STACK" note={cfg.on.stack ? `${cfg.stack.length + cfg.learning.length} picked` : "off"}>
-        <Switch label="Show the Tech stack section" checked={cfg.on.stack} onChange={() => toggle("stack")} />
-        {cfg.on.stack && (<>
-          <Switch label="Title bar above the icons" note="A “Tech stack” heading in your look" checked={cfg.on.about} onChange={() => toggle("about")} />
+      <Section id="sec-stack" show={cfg.on.stack} title="TECH STACK" note={`${cfg.stack.length + cfg.learning.length} picked`}>
+        <>
           <h3 className="m-0 text-sm font-bold">Using now</h3>
           <StackPicker id="icon-q" items={cfg.stack} taken={cfg.learning.map((i) => i.icon)} onChange={(stack) => p({ stack })} />
           <h3 className="m-0 mt-2 text-sm font-bold">Learning next <span className="font-normal text-[var(--muted)]">(optional, shown dimmer)</span></h3>
           <StackPicker id="learn-q" items={cfg.learning} max={14} taken={cfg.stack.map((i) => i.icon)} placeholder="kubernetes, terraform, rust…" onChange={(learning) => p({ learning })} />
-        </>)}
+        </>
       </Section>
 
-      <Section id="sec-links" title="LINKS" note={`${cfg.links.filter((l) => linkUrl(l.icon, l.url)).length}`}>
+      <Section id="sec-links" show={cfg.on.buttons} title="LINKS" note={`${cfg.links.filter((l) => linkUrl(l.icon, l.url)).length}`}>
         <p className="m-0 text-[13px] text-[var(--muted)]">A username or @handle is enough for LinkedIn, GitHub, X, Instagram and YouTube. A phone number works for WhatsApp.</p>
         {cfg.links.map((l, i) => {
           const ok = linkUrl(l.icon, l.url);

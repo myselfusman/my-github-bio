@@ -20,6 +20,7 @@ function altFor(it: Item): string {
   }
 }
 
+/** The whole builder page: live preview with Copy and Download on the left, the settings panel on the right. */
 export function Builder() {
   const [ready, setReady] = useState(false);
   const [note, setNote] = useState("");
@@ -92,7 +93,7 @@ export function Builder() {
           {note || `${count} widgets, light and dark. Copy keeps the images on this site; the ZIP puts them in your own repository.`}
         </p>
         {ready && example && (
-          <p className="m-0 rounded-lg border-2 border-sky-700 bg-sky-50 p-3 text-sm text-sky-900">
+          <p role="note" className="m-0 rounded-lg border-2 border-rose-300 bg-rose-50 p-3 text-sm text-rose-900">
             You are looking at an example profile. Put in your own GitHub username and name (or press Import) to make it yours.
           </p>
         )}

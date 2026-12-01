@@ -70,7 +70,6 @@ export function compose(c: Config): Block[] {
       const items = c.numbers.filter((x) => x.value.trim() || x.label.trim());
       return { items: items.length ? [{ widget: "numbers", options: { look, items } }] : [] };
     },
-    about: () => ({ items: [{ widget: "section", options: { look, ...prompt, path: "stack", title: "Tech stack" } }] }),
     stack: () => ({ items: groups.length ? [{ widget: "stack", options: { look, ...prompt, groups } }] : [] }),
     stats: () => ({ items: gh ? [{ widget: "stats", options: { look, login: gh } }] : [] }),
     activity: () => ({ items: gh ? [{ widget: c.activity, options: c.activity === "snake" ? { login: gh, colors: c.activityColors } : { login: gh } }] : [] }),
@@ -89,15 +88,9 @@ export function compose(c: Config): Block[] {
     map: () => ({ items: c.map.countries.length ? [{ widget: "worldmap", options: { look, ...c.map } }] : [] }),
     footer: () => ({ items: c.footer.trim() ? [{ widget: "footer", options: { look, ...prompt, message: c.footer } }] : [] }),
   };
-  const block = (key: BlockKey): Block[] => {
+  return c.order.flatMap((key) => {
     if (!c.on[key]) return [];
     const { items, inline, grid } = build[key]();
     return items.length ? [{ key, items, inline, grid }] : [];
-  };
-  // The section title belongs to the stack: it sits right above it, and only when the stack is shown.
-  return c.order.flatMap((key) => {
-    if (key === "about") return [];
-    const out = block(key);
-    return key === "stack" && out.length ? [...block("about"), ...out] : out;
   });
 }

@@ -15,4 +15,5 @@ export function loadIcons(keys: Iterable<string>): IconMap {
   return out;
 }
 
+/** True if the catalogue has this exact key. */
 export const hasIcon = (key: string) => key in ALL;

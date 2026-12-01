@@ -21,6 +21,7 @@ function iconKeys(items: Item[]): string[] {
   });
 }
 
+/** The README as GitHub would show it, in light or dark. Clicking a widget jumps to its settings. */
 export function Preview() {
   const cfg = useProfile((s) => s.cfg);
   const justAdded = useProfile((s) => s.justAdded);

@@ -8,6 +8,7 @@ const SVG_HEADERS = {
   "Cross-Origin-Resource-Policy": "cross-origin",
 };
 
+/** Cache-Control values; GitHub-backed widgets refresh more often than pure ones. */
 export const CACHE = {
   /** Output depends only on the URL, so it can live long on the CDN. */
   static: "public, max-age=3600, s-maxage=2592000, stale-while-revalidate=604800",
@@ -16,6 +17,7 @@ export const CACHE = {
   none: "no-store",
 } as const;
 
+/** An SVG response with the safety headers and the given cache policy. */
 export function svgResponse(svg: string, cache: string, status = 200, extra: Record<string, string> = {}) {
   return new Response(svg, { status, headers: { ...SVG_HEADERS, "Cache-Control": cache, ...extra } });
 }

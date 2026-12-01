@@ -94,6 +94,7 @@ export const hex = z
   .regex(/^#?[0-9a-fA-F]{6}$/, "Use a 6-digit hex colour like #22d3ee")
   .transform((v) => (v.startsWith("#") ? v : `#${v}`).toLowerCase());
 
+/** The colours for a theme in light or dark mode, with the user's accent if they set one. */
 export function palette(id: string, m: Mode, accent?: string): Palette {
   const def = THEMES.find((t) => t.id === id) ?? THEMES[0];
   const p = def[m];
@@ -111,6 +112,7 @@ function lum(hexColour: string): number {
   return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
 }
 
+/** WCAG contrast ratio between two hex colours, from 1 to 21. */
 export function contrast(a: string, b: string): number {
   const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
   return (x + 0.05) / (y + 0.05);

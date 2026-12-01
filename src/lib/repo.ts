@@ -9,4 +9,5 @@ export type RepoData = {
   defaultBranch: string;
 };
 
+/** Characters GitHub allows in a repository name. */
 export const REPO_NAME = /^[\w.-]{1,100}$/;

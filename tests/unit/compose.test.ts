@@ -21,7 +21,7 @@ describe("compose", () => {
   const cfg = migrate({ links: [{ icon: "linkedin", label: "LinkedIn", url: "linkedin.com/in/x" }, { icon: "x", label: "Bad", url: "javascript:alert(1)" }] });
 
   it("produces options every widget schema accepts", () => {
-    for (const b of compose({ ...cfg, on: { header: true, buttons: true, numbers: true, about: true, stack: true, repos: false, map: false, certs: false, timeline: false, stats: false, activity: false, footer: true } }))
+    for (const b of compose({ ...cfg, on: { header: true, buttons: true, numbers: true, stack: true, repos: false, map: false, certs: false, timeline: false, stats: false, activity: false, footer: true } }))
       for (const it of b.items) expect(() => parseOptions(it.widget, it.options)).not.toThrow();
   });
 

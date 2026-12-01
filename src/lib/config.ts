@@ -1,7 +1,7 @@
 import type { Look } from "@/widgets/shared";
 
 /** Widgets the builder can switch on, in their default order. */
-export const BLOCKS = ["header", "buttons", "numbers", "about", "stack", "repos", "map", "certs", "timeline", "stats", "activity", "footer"] as const;
+export const BLOCKS = ["header", "buttons", "numbers", "stack", "repos", "map", "certs", "timeline", "stats", "activity", "footer"] as const;
 export type BlockKey = (typeof BLOCKS)[number];
 
 /** The three ways to draw the contribution graph. */
@@ -49,6 +49,7 @@ export type Config = {
   order: BlockKey[];
 };
 
+/** What a new visitor starts with: sample text that shows what each field is for. */
 export const DEFAULT_CONFIG: Config = {
   v: 1,
   github: "",
@@ -84,7 +85,7 @@ export const DEFAULT_CONFIG: Config = {
   map: { title: "Countries I have worked with", home: "US", countries: ["GB", "DE", "IN"], labels: true },
   certs: { title: "Certifications", items: [{ name: "Your first certificate", issuer: "Issuer", year: "2025", icon: "" }] },
   timeline: { title: "Experience", items: [{ role: "Your role", org: "Company", from: "2024", to: "Present", note: "One line about what you did there." }] },
-  on: { header: true, buttons: true, numbers: true, about: false, stack: true, repos: false, map: false, certs: false, timeline: false, stats: false, activity: false, footer: true },
+  on: { header: true, buttons: true, numbers: true, stack: true, repos: false, map: false, certs: false, timeline: false, stats: false, activity: false, footer: true },
   activity: "snake",
   activityColors: "green",
   order: [...BLOCKS],
@@ -193,5 +194,5 @@ export const EXAMPLE_CONFIG: Config = migrate({
   },
   footer: "Thanks for visiting.",
   activity: "snake",
-  on: { header: true, buttons: true, numbers: true, about: true, stack: true, repos: true, map: true, certs: true, timeline: true, stats: true, activity: true, footer: true },
+  on: { header: true, buttons: true, numbers: true, stack: true, repos: true, map: true, certs: true, timeline: true, stats: true, activity: true, footer: true },
 });

@@ -117,6 +117,7 @@ export function profileFiles(c: Config, draw: Draw, altFor: (item: Item) => stri
   return files;
 }
 
+/** Pack the files into a ZIP in the browser. */
 export function zipFiles(files: Record<string, string>): Uint8Array {
   return zipSync(Object.fromEntries(Object.entries(files).map(([k, v]) => [k, strToU8(v)])), { level: 9 });
 }

@@ -14,6 +14,7 @@ export const ALIASES: Record<string, string> = {
   mail: "gmail", cpp: "cplusplus", "c++": "cplusplus", "c#": "csharp", dotnet: "dotnet", sh: "gnubash",
 };
 
+/** Normalise what a user typed ("Py", "k8s ") to a catalogue key, or null if it cannot be one. */
 export function iconKey(raw: string): string | null {
   const k = raw.trim().toLowerCase();
   const key = ALIASES[k] ?? k;

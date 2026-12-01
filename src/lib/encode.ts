@@ -2,6 +2,7 @@ import { deflateSync, inflateSync, strFromU8, strToU8 } from "fflate";
 
 /** Largest encoded option string we accept, before and after inflating. */
 export const MAX_ENCODED = 6000;
+/** Largest option JSON we accept after inflating, so a tiny URL cannot expand into a huge payload. */
 export const MAX_JSON = 40_000;
 
 function toB64Url(bytes: Uint8Array): string {

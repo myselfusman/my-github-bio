@@ -39,7 +39,7 @@ describe("profile ZIP with the real renderer", () => {
     const { XMLValidator } = await import("fast-xml-parser");
     const { loadIcons } = await import("@/icons/server");
     const { parseOptions, renderWidget } = await import("@/widgets/render");
-    const full = migrate({ ...cfg, on: { header: true, buttons: true, numbers: true, about: true, stack: true, repos: false, map: false, certs: false, timeline: false, stats: false, activity: false, footer: true } });
+    const full = migrate({ ...cfg, on: { header: true, buttons: true, numbers: true, stack: true, repos: false, map: false, certs: false, timeline: false, stats: false, activity: false, footer: true } });
     const real = profileFiles(
       full,
       (it, mode) => {
@@ -49,7 +49,7 @@ describe("profile ZIP with the real renderer", () => {
       (it) => it.widget,
     );
     const svgs = Object.entries(real).filter(([k]) => k.endsWith(".svg"));
-    expect(svgs.length).toBe(12);
+    expect(svgs.length).toBe(10); // 5 widgets, light and dark
     for (const [, svg] of svgs) expect(XMLValidator.validate(svg)).toBe(true);
   });
 });

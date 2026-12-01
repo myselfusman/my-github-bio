@@ -20,6 +20,7 @@ export function parseContributions(html: string): Day[] {
 
 export type Summary = { total: number; last30: number; peak30: number; current: number; longest: number; days30: number[] };
 
+/** Totals, the last 30 days and the current and longest commit streaks, for the stats card. */
 export function summarise(days: Day[]): Summary {
   const last = days.slice(-30).map((d) => d.count);
   let longest = 0;

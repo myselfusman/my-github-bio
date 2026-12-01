@@ -6,7 +6,9 @@ import { look, str } from "../shared";
 
 const MAP = world as unknown as { w: number; h: number; step: number; dots: [number, number][]; countries: Record<string, [string, number, number]> };
 const SHORT: Record<string, string> = { US: "USA", GB: "UK", AE: "UAE", RU: "Russia", KR: "South Korea", CD: "DR Congo", CZ: "Czechia" };
+/** Display name for an ISO country code, with short forms like "USA" and "UK". */
 export const countryName = (code: string) => SHORT[code] ?? MAP.countries[code]?.[0] ?? code;
+/** Every country on the map, sorted by name for the builder's list. */
 export const COUNTRY_CODES = Object.keys(MAP.countries).sort((a, b) => countryName(a).localeCompare(countryName(b)));
 
 const code = z.string().trim().toUpperCase().regex(/^[A-Z]{2}$/).refine((c) => c in MAP.countries, "Unknown country");
