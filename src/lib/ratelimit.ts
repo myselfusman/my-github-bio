@@ -63,6 +63,7 @@ function memoryLimit(bucket: Bucket, id: string): Result {
   return { ok: entry.count <= tokens, remaining: Math.max(0, tokens - entry.count), reset: entry.reset };
 }
 
+/** Count one request from `id` in `bucket`; `ok: false` means answer with 429. */
 export async function limit(bucket: Bucket, id: string): Promise<Result> {
   if (!upstash) return memoryLimit(bucket, id);
   try {

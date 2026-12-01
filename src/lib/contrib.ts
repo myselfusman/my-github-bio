@@ -20,6 +20,7 @@ export function parseContributions(html: string): Day[] {
 
 export type Summary = { total: number; last30: number; peak30: number; current: number; longest: number; days30: number[] };
 
+/** Totals, the last 30 days and the current and longest commit streaks, for the stats card. */
 export function summarise(days: Day[]): Summary {
   const last = days.slice(-30).map((d) => d.count);
   let longest = 0;
@@ -43,4 +44,15 @@ export function summarise(days: Day[]): Summary {
     longest,
     days30: last,
   };
+}
+
+/** A believable, fixed year of activity for previews (busier towards the end). */
+export function sampleDays(): Day[] {
+  const start = Date.UTC(2025, 11, 7);
+  return Array.from({ length: 364 }, (_, i) => {
+    const wave = Math.sin(i / 9) + Math.sin(i / 23) + (i / 364) * 2.2;
+    const seed = (i * 2654435761) % 997;
+    const count = Math.max(0, Math.round(wave * 3 + (seed % 7) - 3));
+    return { date: new Date(start + i * 864e5).toISOString().slice(0, 10), count, level: count ? Math.min(4, Math.ceil(count / 3)) : 0 };
+  });
 }

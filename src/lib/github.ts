@@ -2,6 +2,7 @@ import "server-only";
 import { hasIcon } from "@/icons/server";
 import { iconKey } from "@/icons/types";
 
+/** GitHub's username rules: letters, digits and single hyphens, not at the ends, up to 39 characters. */
 export const USERNAME = /^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i;
 
 type GhUser = { login: string; name: string | null; bio: string | null; location: string | null; blog: string | null; twitter_username: string | null; html_url: string };
@@ -64,12 +65,14 @@ export function toImported(u: GhUser, repos: GhRepo[], known: (key: string) => b
   };
 }
 
+/** A GitHub failure with a message that is safe to show and the HTTP status to answer with. */
 export class GitHubError extends Error {
   constructor(message: string, readonly status: number) {
     super(message);
   }
 }
 
+/** GET from the GitHub REST API (with GITHUB_TOKEN when set) and turn failures into GitHubError. */
 export async function getJson<T>(path: string): Promise<T> {
   const headers: Record<string, string> = { Accept: "application/vnd.github+json", "User-Agent": "my-github-bio" };
   if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
@@ -80,6 +83,7 @@ export async function getJson<T>(path: string): Promise<T> {
   return res.json() as Promise<T>;
 }
 
+/** Everything Import needs for one account: the profile and its own repositories. */
 export async function importUser(login: string): Promise<Imported> {
   const user = await getJson<GhUser>(`/users/${login}`);
   const repos = await getJson<GhRepo[]>(`/users/${login}/repos?per_page=100&sort=pushed&type=owner`);

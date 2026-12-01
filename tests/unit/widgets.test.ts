@@ -23,7 +23,7 @@ function wellFormed(svg: string) {
 function poison(value: unknown, key = ""): unknown {
   if (typeof value === "string") {
     // Fields with a strict pattern reject EVIL by design; those are tested separately.
-    if (/^(user|host|path|icon|colour|accent|style|look|login|home|countries|repo)$/.test(key)) return value;
+    if (/^(user|host|path|icon|colour|accent|style|look|login|home|countries|repo|colors)$/.test(key)) return value;
     return EVIL.slice(0, 8); // `"><scrip`, short enough for every field
   }
   if (Array.isArray(value)) return value.map((v) => poison(v, key));

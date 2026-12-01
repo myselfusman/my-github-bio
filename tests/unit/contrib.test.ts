@@ -62,3 +62,18 @@ describe("repo card", () => {
     expect(XMLValidator.validate(renderWidget({ widget: "repo", options: { login: "octo", repo: "x" }, theme: "midnight", mode: "light" }, {}))).toBe(true);
   });
 });
+
+describe("snake order", () => {
+  it("eats the quietest day first and the busiest last", () => {
+    const d = (date: string, count: number) => ({ date, count, level: Math.min(4, count) });
+    const few: Day[] = [d("2026-01-04", 5), d("2026-01-05", 1), d("2026-01-06", 0), d("2026-01-07", 3)];
+    const svg = renderWidget({ widget: "snake", options: { login: "octo" }, theme: "midnight", mode: "dark", animate: true, days: few }, {});
+    // Each eaten day pops: the third keyTime is the moment the head reaches it.
+    const t = [...svg.matchAll(/type="scale"[^>]*keyTimes="0;[\d.]+;([\d.]+);/g)].map((m) => Number(m[1]));
+    // Days in date order are counts 5, 1, 3 (the 0 is never eaten): 1 goes first, 5 last.
+    expect(t).toHaveLength(3);
+    expect(t[1]).toBeLessThan(t[2]);
+    expect(t[2]).toBeLessThan(t[0]);
+    expect(svg).toContain('rotate="auto"');
+  });
+});

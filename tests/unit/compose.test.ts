@@ -21,7 +21,7 @@ describe("compose", () => {
   const cfg = migrate({ links: [{ icon: "linkedin", label: "LinkedIn", url: "linkedin.com/in/x" }, { icon: "x", label: "Bad", url: "javascript:alert(1)" }] });
 
   it("produces options every widget schema accepts", () => {
-    for (const b of compose({ ...cfg, on: { header: true, buttons: true, numbers: true, about: true, stack: true, repos: false, map: false, certs: false, timeline: false, stats: false, snake: false, garden: false, city: false, footer: true } }))
+    for (const b of compose({ ...cfg, on: { header: true, buttons: true, numbers: true, stack: true, repos: false, map: false, certs: false, timeline: false, stats: false, activity: false, footer: true } }))
       for (const it of b.items) expect(() => parseOptions(it.widget, it.options)).not.toThrow();
   });
 
@@ -85,7 +85,26 @@ describe("order", () => {
   it("follows the saved order and keeps new widgets", () => {
     const c = migrate({ order: ["footer", "header", "nope"] });
     expect(c.order.slice(0, 2)).toEqual(["footer", "header"]);
-    expect(c.order).toContain("snake");
+    expect(c.order).toContain("activity");
     expect(compose(c)[0].key).toBe("footer");
+  });
+});
+
+describe("contribution graph", () => {
+  it("folds old snake/garden/city settings into one widget", () => {
+    const c = migrate({ github: "octo", on: { garden: true }, order: ["header", "garden", "snake", "footer"] });
+    expect(c.on.activity).toBe(true);
+    expect(c.activity).toBe("garden");
+    expect(c.order.slice(0, 3)).toEqual(["header", "activity", "footer"]);
+    expect(compose(c).find((b) => b.key === "activity")!.items[0].widget).toBe("garden");
+  });
+});
+
+describe("example profile", () => {
+  it("turns every widget on with options each widget accepts", async () => {
+    const { EXAMPLE_CONFIG } = await import("@/lib/config");
+    const blocks = compose(EXAMPLE_CONFIG);
+    expect(blocks.length).toBeGreaterThan(10);
+    for (const b of blocks) for (const it of b.items) expect(() => parseOptions(it.widget, it.options)).not.toThrow();
   });
 });

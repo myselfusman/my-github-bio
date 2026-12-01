@@ -18,6 +18,8 @@ Your GitHub profile is often the first thing a recruiter or client opens. Most o
 
 My GitHub Bio fixes that. You type your username and pick what you want on the right. Your profile builds itself on the left while you watch. When it looks right, you copy it or download it. That's it.
 
+Not sure where to start? Press **Try an example** to see a finished profile with every widget switched on, then press **Start over** and make your own.
+
 No sign-up. No access to your GitHub account. Your choices stay in your own browser.
 
 ## What you can add
@@ -34,7 +36,7 @@ Your name, what you do, a few tags and a status line like "open to remote roles"
 
 ### Your tech stack
 
-Search 3,676 icons by name (`docker`, `figma`, `k8s`…), drag them into the order you like and group them. There's a "learning next" row for things you're still picking up. When you import your profile, we suggest a stack from the languages in your repositories.
+Search 3,676 icons by name (`docker`, `figma`, `k8s`…) and drag them into the order you like. Icons you've already picked drop out of the search, so you never add one twice. There's a separate "learning next" row, shown a little dimmer, for things you're still picking up. When you import your profile, we suggest a stack from the languages in your repositories.
 
 <img src="docs/images/stack.png" alt="Tech stack tiles grouped into cloud, CI/CD and learning next" width="100%">
 
@@ -56,30 +58,52 @@ Your last 30 days as a graph, plus your busiest day, your current and longest st
 
 <img src="docs/images/stats.png" alt="A 30-day contribution graph with streaks and a yearly total" width="100%">
 
-### A contribution snake
+### Your contribution graph, three ways
 
-Your contribution graph from the last year, with a snake that eats every day you committed something.
+Your last year on GitHub, drawn the way you like. The builder shows all three side by side, so you can pick by looking.
 
-<img src="docs/images/snake.png" alt="The contribution graph with a snake moving across it" width="100%">
+**Snake.** It starts with your quietest day and eats its way up to your busiest one. The squares stay GitHub green, or you can switch them to your theme colour.
 
-### A contribution garden
+<img src="docs/images/snake.png" alt="The contribution graph with a snake eating the quietest days first" width="100%">
 
-The same year, but as a garden. Quiet days are bare soil, busy days grow leaves and flowers, and your best day gets a sunflower. In dark mode it's a night garden with fireflies. In light mode it's daytime, with butterflies. A rain cloud drifts past now and then.
+**Garden.** Quiet days are bare soil, busy days grow leaves and flowers. In dark mode it's a night garden with fireflies. In light mode it's daytime, with butterflies.
 
 <img src="docs/images/garden.png" alt="The contribution garden at night and during the day" width="100%">
 
+**Infra city.** Every week becomes a server tower, and the lit windows are the days you shipped. Months are marked along the bottom, so you can see your busy seasons at a glance.
+
+<img src="docs/images/city.png" alt="A skyline of server towers, one per week, with month labels" width="100%">
+
+### Your best projects
+
+Cards for up to six of your repositories, with the description, language, stars, forks and branches pulled live from GitHub. Import picks your most-starred ones. Drag the cards into the order you want.
+
+<img src="docs/images/repos.png" alt="Four project cards in a two-by-two grid" width="100%">
+
+### Certifications
+
+Your certificates as small tickets: name, who gave it, the year and a logo. Pick the logo from the icon search. If the platform has no logo, the ticket shows its initials instead.
+
+<img src="docs/images/certs.png" alt="Six certificate tickets with logos and years" width="100%">
+
+### Experience
+
+A simple timeline of your jobs: role, company, dates and one line about what you did there. Anything that runs to "Present" gets a live green dot.
+
+<img src="docs/images/timeline.png" alt="A timeline with three jobs, the current ones marked in green" width="100%">
+
 ### A map of where you've worked
 
-Pick your home country and any of 236 others. Arcs fly from your home to each one. Add as many as you like: the map lightens the arcs and wraps the country names so it stays readable even with every country on it.
+Pick your home country and any of the others. Arcs fly from your home to each one, and you can choose whether the country names show on the map. Add as many as you like: the map lightens the arcs and moves the names apart so it stays readable even when it's full.
 
 <img src="docs/images/worldmap.png" alt="A dotted world map with arcs from Pakistan to 11 countries" width="100%">
 
 ### And the rest
 
 - **Six colour themes and your own accent colour.** Every widget comes in light and dark, and GitHub shows each visitor the one that matches their setting.
-- **Import from GitHub.** Type your username and press Import. Your name, bio, location, links and stack fill in.
-- **Drag to reorder.** Put your widgets in any order, and click one in the preview to jump to its settings.
-- **Section headers and a footer** to hold a long profile together.
+- **Import from GitHub.** Type your username and press Import. Your name, bio, location, links, stack and top repositories fill in. Anything GitHub doesn't know, like your job title, is left empty with a hint, so nothing wrong slips in.
+- **Drag to reorder.** Put your widgets in any order, and click one in the preview to jump to its settings. Switch a widget off and its settings get out of your way.
+- **A footer** with your own closing line.
 - **Motion that knows when to stop.** Every animated widget has a still version for people who turn animations off.
 
 ## How to use it
@@ -87,8 +111,8 @@ Pick your home country and any of 236 others. Arcs fly from your home to each on
 1. Open **[my-github-bio.vercel.app](https://my-github-bio.vercel.app)** and type your GitHub username.
 2. Work down the sections on the right. Switch widgets on and off and fill in your details.
 3. Choose how to take it home:
-   - **Copy README** gives you text to paste. The images are served from this site.
-   - **Download ZIP** gives you the README plus every image as a file. Upload it to your repository and it keeps working even if this site disappears. The ZIP has a short `SETUP.md` that walks you through it.
+      - **Copy README** gives you text to paste. The images are served from this site.
+   - **Download ZIP** gives you the README plus every image as a file. The live widgets (stats, contribution graph, project cards) come with a small GitHub Actions workflow that refreshes them every six hours inside your own repository. If this site is ever down, your profile keeps the last good images. The ZIP has a short `SETUP.md` that walks you through it.
 4. Paste it into the `README.md` of the repository named exactly like your username (for example `octocat/octocat`).
 
 ## Use a single widget

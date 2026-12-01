@@ -13,6 +13,7 @@ export type RenderInput = {
   repo?: import("@/lib/repo").RepoData;
 };
 
+/** Bad widget options; the message is shown to the user inside the error image. */
 export class WidgetError extends Error {
   constructor(message: string, readonly status = 400) {
     super(message);
